@@ -1,6 +1,10 @@
 import { useMemo, useState } from "react";
 import { Bookmark, BookmarkCheck, Search, Volume2 } from "lucide-react";
-import { SLANG_COMPARATOR, type ComparatorCategory } from "../data/slangComparator";
+import {
+  filterComparatorEntries,
+  SLANG_COMPARATOR,
+  type ComparatorCategory,
+} from "../data/slangComparator";
 import type { CountryId, CountryProfile, SavedPhrase } from "../types";
 import { speakSpanish } from "../utils/speech";
 import { getCountryTheme } from "../utils/themes";
@@ -35,18 +39,10 @@ export function SlangComparatorSection({
   const [search, setSearch] = useState("");
   const [showAll, setShowAll] = useState(false);
 
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return SLANG_COMPARATOR.filter((entry) => {
-      if (category !== "Todas" && entry.category !== category) return false;
-      if (!q) return true;
-      if (entry.conceptPt.toLowerCase().includes(q)) return true;
-      if (entry.notePt.toLowerCase().includes(q)) return true;
-      return Object.values(entry.terms).some(
-        (t) => t.term.toLowerCase().includes(q) || t.exampleEs.toLowerCase().includes(q)
-      );
-    });
-  }, [category, search]);
+  const filtered = useMemo(
+    () => filterComparatorEntries(SLANG_COMPARATOR, category, search),
+    [category, search]
+  );
 
   const visibleEntries = showAll || search.trim() || category !== "Todas" ? filtered : filtered.slice(0, 4);
   const isSaved = (id: string) => savedPhrases.some((p) => p.id === id);
@@ -73,7 +69,11 @@ export function SlangComparatorSection({
         <button
           type="button"
           onClick={() => onStartMixedQuiz(category)}
-          className="inline-flex w-fit items-center gap-2 rounded-2xl bg-[#1E293B] px-5 py-2.5 text-xs font-bold text-white shadow-[0_3px_0_0_#0F172A] whitespace-nowrap transition-all hover:bg-[#334155] active:translate-y-[1px]"
+          className={`inline-flex w-fit items-center gap-2 rounded-2xl px-5 py-2.5 text-xs font-bold text-white whitespace-nowrap transition-all active:translate-y-[1px] ${
+            category === "Flerte"
+              ? "bg-[#E11D48] shadow-[0_3px_0_0_#BE123C] hover:bg-[#F43F5E]"
+              : "bg-[#1E293B] shadow-[0_3px_0_0_#0F172A] hover:bg-[#334155]"
+          }`}
         >
           <span>
             {category === "Todas" ? "Testar no quiz misto" : `Quiz só de ${category}`}
@@ -88,21 +88,28 @@ export function SlangComparatorSection({
           aria-label="Filtrar comparador por categoria"
           className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-[#F1E4D8] bg-white p-1.5 shadow-xs w-fit"
         >
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat}
-              type="button"
-              onClick={() => setCategory(cat)}
-              aria-pressed={category === cat}
-              className={`rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors ${
-                category === cat
-                  ? "bg-[#1E293B] text-white"
-                  : "text-[#475569] hover:bg-[#FFF3E6] hover:text-[#1E293B]"
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
+          {CATEGORIES.map((cat) => {
+            const active = category === cat;
+            const activeStyle =
+              cat === "Flerte" ? "bg-[#E11D48] text-white" : "bg-[#1E293B] text-white";
+            return (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setCategory(cat)}
+                aria-pressed={active}
+                className={`rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors ${
+                  active
+                    ? activeStyle
+                    : cat === "Flerte"
+                    ? "text-[#BE123C] hover:bg-[#FFF1F2]"
+                    : "text-[#475569] hover:bg-[#FFF3E6] hover:text-[#1E293B]"
+                }`}
+              >
+                {cat}
+              </button>
+            );
+          })}
         </div>
 
         <div className="relative w-full md:w-64">
@@ -220,9 +227,19 @@ export function SlangComparatorSection({
                           </button>
                         </div>
                       </div>
-                      <p className="text-xs font-medium leading-snug text-[#475569]">
-                        “{data.exampleEs}”
-                      </p>
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="text-xs font-medium leading-snug text-[#475569]">
+                          “{data.exampleEs}”
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => speakSpanish(data.exampleEs, country.speechLocale)}
+                          aria-label={`Ouvir exemplo em ${country.name}: ${data.exampleEs}`}
+                          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[#64748B] transition-colors hover:bg-white hover:text-[#0284C7]"
+                        >
+                          <Volume2 className="h-3 w-3" aria-hidden="true" />
+                        </button>
+                      </div>
                     </div>
                   );
                 })}

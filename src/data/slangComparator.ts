@@ -248,4 +248,91 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
       pe: { term: "¿Vamos por una chela?", exampleEs: "¿Te animas a ir por una chela a Barranco?" },
     },
   },
+  {
+    id: "cmp-elogio",
+    conceptPt: "Cantada / Elogio ousado",
+    category: "Flerte",
+    notePt: "Entre lábia charmosa e elogios divertidos, cada país tem seu jeito próprio de quebrar o gelo.",
+    terms: {
+      ar: { term: "Chamuyo / Piropeada", exampleEs: "Me tiró un chamuyo tan lindo que me hizo reír." },
+      mx: { term: "Piropo / Labia", exampleEs: "Qué buena labia traes hoy, ya me convenciste." },
+      es: { term: "Piropo / Tirar un cable", exampleEs: "¡Vaya piropo me acabas de soltar!" },
+      co: { term: "Piropo / Coqueteo fino", exampleEs: "Ese piropo sí estuvo muy bonito, gracias." },
+      cl: { term: "Piropo / Verso", exampleEs: "No me vengas con tanto verso, dime la firme." },
+      pe: { term: "Floreo / Piropo", exampleEs: "Con ese floreo cualquiera se sonroja." },
+    },
+  },
+  {
+    id: "cmp-ficar",
+    conceptPt: "Ficar / Beijar alguém",
+    category: "Flerte",
+    notePt: "Cuidado divertido com falsos amigos: 'chapar' significa beijar na Argentina e no Peru, e 'calugazo' é um beijão no Chile!",
+    terms: {
+      ar: { term: "Chapar / Dar un pico", exampleEs: "Anoche nos chapamos en la terraza del bar." },
+      mx: { term: "Fajar / Besuquear", exampleEs: "En la fiesta terminaron fajando un buen rato." },
+      es: { term: "Liarse / Morrear", exampleEs: "Al final se liaron después del concierto." },
+      co: { term: "Cuadrarse / Darse besos", exampleEs: "Se cuadraron el sábado y no se han soltado." },
+      cl: { term: "Agarrar / Dar un calugazo", exampleEs: "Se dieron tremendo calugazo en el carrete." },
+      pe: { term: "Chapar / Agarre", exampleEs: "Tuvieron un agarre bien bonito en Barranco." },
+    },
+  },
+  {
+    id: "cmp-namorar",
+    conceptPt: "Namorar / Relacionamento sério",
+    category: "Flerte",
+    notePt: "O vocabulário de namoro muda muito: no Chile é 'pololear' e no Peru 'enamorados' significa namorados!",
+    terms: {
+      ar: { term: "Estar de novios / Salir", exampleEs: "Hace tres meses que estamos saliendo en serio." },
+      mx: { term: "Andar / Ser novios", exampleEs: "Ya llevamos un año andando y estoy feliz." },
+      es: { term: "Salir juntos / Estar con alguien", exampleEs: "Están saliendo juntos desde el verano pasado." },
+      co: { term: "Ser novios / Ennoviarse", exampleEs: "¡Qué bueno que ya se ennoviaron oficialmente!" },
+      cl: { term: "Pololear", exampleEs: "Estamos pololeando desde que empezó el año." },
+      pe: { term: "Estar / Ser enamorados", exampleEs: "Son enamorados y se llevan súper paja." },
+    },
+  },
+  {
+    id: "cmp-crush",
+    conceptPt: "Crush / Paquera / Ficar caidinho",
+    category: "Flerte",
+    notePt: "Atenção ao falso amigo: 'pinche' é paquera no Chile, mas no México é um palavrão — use só no contexto certo!",
+    terms: {
+      ar: { term: "Levante / Enganche", exampleEs: "Tengo un levante nuevo que me encanta." },
+      mx: { term: "Quedante / Traer ganas", exampleEs: "Es mi quedante, ya vamos para el cuarto mes." },
+      es: { term: "Ligue / Flechazo", exampleEs: "Fue un flechazo total apenas nos miramos." },
+      co: { term: "Traga / Arrocito en bajo", exampleEs: "Lleva meses con una traga terrible por ti." },
+      cl: { term: "Pinche / Andante", exampleEs: "Vino mi pinche a cenar conmigo hoy." },
+      pe: { term: "Saliente / Agarre", exampleEs: "Estoy saliendo con un chico bien lindo." },
+    },
+  },
+  {
+    id: "cmp-fora",
+    conceptPt: "Tomar um fora / Ser ignorado",
+    category: "Flerte",
+    notePt: "Mesmo quando o flerte não rola, cada país tem uma expressão bem-humorada para contar a história aos amigos.",
+    terms: {
+      ar: { term: "Rebotar / Cortar el rostro", exampleEs: "Le tiré onda pero me rebotó de una." },
+      mx: { term: "Batear / Dar el avión", exampleEs: "La invité a salir y me bateó con elegancia." },
+      es: { term: "Dar calabazas / Pasar de mí", exampleEs: "Le tiré los tejos y me dio calabazas." },
+      co: { term: "No parar bolas / Dejar en visto", exampleEs: "Le eché el cuento y no me paró bolas." },
+      cl: { term: "No pescar / Cortar", exampleEs: "Lo joteó toda la noche y no lo pescó." },
+      pe: { term: "Chotear / Dejar en visto", exampleEs: "Pucha, le declaré mi amor y me choteó." },
+    },
+  },
 ];
+
+export function filterComparatorEntries(
+  entries: ComparatorEntry[],
+  category: ComparatorCategory,
+  searchQuery: string
+): ComparatorEntry[] {
+  const q = searchQuery.trim().toLowerCase();
+  return entries.filter((entry) => {
+    if (category !== "Todas" && entry.category !== category) return false;
+    if (!q) return true;
+    if (entry.conceptPt.toLowerCase().includes(q)) return true;
+    if (entry.notePt.toLowerCase().includes(q)) return true;
+    return Object.values(entry.terms).some(
+      (t) => t.term.toLowerCase().includes(q) || t.exampleEs.toLowerCase().includes(q)
+    );
+  });
+}
