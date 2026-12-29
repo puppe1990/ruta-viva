@@ -1,0 +1,6 @@
+{
+  "name": "Ruta Viva",
+  "description": "Aprenda espanhol regional escolhendo seu país favorito, com exercícios diários, conversação com nativos e tutor de dúvidas em tempo real.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

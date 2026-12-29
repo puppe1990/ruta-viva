@@ -1,0 +1,68 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { COUNTRIES } from "./countries";
+import { buildCustomScenarioPersona, EXTRA_SCENARIOS } from "./scenarios";
+
+test("EXTRA_SCENARIOS includes the Flerte scenario for all 6 countries", () => {
+  const flerte = EXTRA_SCENARIOS.find((s) => s.id === "flerte");
+  assert.ok(flerte, "Expected a scenario with id 'flerte'");
+  assert.equal(flerte.label, "Flerte");
+
+  for (const country of COUNTRIES) {
+    const role = flerte.roleByCountry[country.id];
+    const opening = flerte.openingByCountry[country.id];
+    assert.ok(role?.name, `Missing persona name for ${country.id}`);
+    assert.ok(role?.role, `Missing persona role for ${country.id}`);
+    assert.ok(role?.neighborhood, `Missing neighborhood for ${country.id}`);
+    assert.ok(opening?.es.trim().length > 20, `Opening ES too short for ${country.id}`);
+    assert.ok(opening?.pt.trim().length > 20, `Opening PT too short for ${country.id}`);
+    assert.ok(opening?.slang.length >= 2, `Expected at least 2 slang notes for ${country.id}`);
+    assert.ok(opening?.replies.length >= 3, `Expected at least 3 starter replies for ${country.id}`);
+  }
+});
+
+test("Flerte scenario keeps Bogotá neighborhood accurate and uses distinct local flirting slang", () => {
+  const flerte = EXTRA_SCENARIOS.find((s) => s.id === "flerte")!;
+  const built = COUNTRIES.map((country) => buildCustomScenarioPersona(country, flerte));
+
+  assert.equal(new Set(built.map((p) => p.id)).size, 6);
+
+  const coPersona = built.find((p) => p.id === "co-scn-flerte")!;
+  assert.equal(
+    coPersona.neighborhood.includes("El Poblado"),
+    false,
+    "Bogotá persona should not reference Medellín's El Poblado neighborhood"
+  );
+
+  const expectedTerms: Record<string, string> = {
+    "ar-scn-flerte": "chamuyo",
+    "mx-scn-flerte": "ligar",
+    "es-scn-flerte": "tirar los tejos",
+    "co-scn-flerte": "echar el cuento",
+    "cl-scn-flerte": "jotear",
+    "pe-scn-flerte": "florear",
+  };
+
+  for (const [personaId, termPart] of Object.entries(expectedTerms)) {
+    const persona = built.find((p) => p.id === personaId)!;
+    const allSlang = persona.openingSlang.map((s) => s.term.toLowerCase()).join(" | ");
+    assert.equal(
+      allSlang.includes(termPart),
+      true,
+      `Expected ${personaId} slang notes to include "${termPart}", got "${allSlang}"`
+    );
+  }
+});
+
+test("All EXTRA_SCENARIOS build valid localized personas for every country", () => {
+  for (const tpl of EXTRA_SCENARIOS) {
+    for (const country of COUNTRIES) {
+      const p = buildCustomScenarioPersona(country, tpl);
+      assert.equal(p.id, `${country.id}-scn-${tpl.id}`);
+      assert.ok(p.scenarioTitle.length > 3);
+      assert.ok(p.scenarioGoal.length > 5);
+      assert.ok(p.openingSlang.length >= 1);
+      assert.ok(p.starterReplies.length >= 3);
+    }
+  }
+});
