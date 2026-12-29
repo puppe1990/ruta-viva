@@ -1,5 +1,7 @@
 import { SLANG_COMPARATOR, type ComparatorCategory } from '../data/slangComparator'
-import type { CountryId, CountryProfile } from '../types'
+import type { CountryId, CountryProfile, QuizBestScore } from '../types'
+
+export type { QuizBestScore } from '../types'
 
 export type QuizTopic = ComparatorCategory
 export type QuizChallengeMode = 'classic' | 'listening'
@@ -24,14 +26,6 @@ export interface QuizAnswerRecord {
   question: QuizQuestion
   chosen: string
   correct: boolean
-}
-
-export interface QuizBestScore {
-  points: number
-  correctCount: number
-  total: number
-  accuracy: number
-  durationSeconds: number
 }
 
 export interface QuizSummary {

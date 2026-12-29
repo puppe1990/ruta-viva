@@ -1,13 +1,15 @@
 import { useState } from 'react'
-import { Menu, MessageSquareText, X } from 'lucide-react'
+import { Menu, MessageSquareText, UserRound, X } from 'lucide-react'
 import type { AppView, CountryId } from '../types'
 import { getCountryTheme } from '../utils/themes'
 
 interface TopBarProps {
   activeView: AppView
   selectedCountryId: CountryId
+  isSignedIn: boolean
   onSelectView: (view: AppView) => void
   onOpenTutorDrawer: () => void
+  onOpenAccount: () => void
 }
 
 const NAV_ITEMS: Array<{ id: AppView; label: string }> = [
@@ -21,8 +23,10 @@ const NAV_ITEMS: Array<{ id: AppView; label: string }> = [
 export function TopBar({
   activeView,
   selectedCountryId,
+  isSignedIn,
   onSelectView,
   onOpenTutorDrawer,
+  onOpenAccount,
 }: TopBarProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const theme = getCountryTheme(selectedCountryId)
@@ -30,6 +34,11 @@ export function TopBar({
   const handleNav = (view: AppView) => {
     onSelectView(view)
     setMobileOpen(false)
+  }
+
+  const handleOpenAccount = () => {
+    setMobileOpen(false)
+    onOpenAccount()
   }
 
   return (
@@ -68,6 +77,22 @@ export function TopBar({
         </nav>
 
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={handleOpenAccount}
+            aria-label="Abrir conta e sincronização"
+            title={isSignedIn ? 'Conta conectada' : 'Entrar e sincronizar'}
+            className="relative hidden md:inline-flex h-10 w-10 items-center justify-center rounded-xl border-2 border-[#F1E4D8] bg-white text-[#1E293B] hover:bg-[#FFF3E6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]"
+          >
+            <UserRound className="h-5 w-5" aria-hidden="true" />
+            {isSignedIn && (
+              <span
+                aria-hidden="true"
+                className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-[#0F766E] ring-2 ring-white"
+              />
+            )}
+          </button>
+
           <button
             type="button"
             onClick={onOpenTutorDrawer}
@@ -117,6 +142,16 @@ export function TopBar({
                 </button>
               )
             })}
+            <div className="mt-1 border-t border-[#F3E8DD] pt-1">
+              <button
+                type="button"
+                onClick={handleOpenAccount}
+                className="flex min-h-[44px] w-full items-center gap-2 rounded-xl px-4 text-left text-sm font-bold text-[#334155] transition-colors hover:bg-[#FFF3E6]"
+              >
+                <UserRound className="h-4 w-4" aria-hidden="true" />
+                {isSignedIn ? 'Conta conectada' : 'Entrar e sincronizar'}
+              </button>
+            </div>
           </div>
         </nav>
       )}

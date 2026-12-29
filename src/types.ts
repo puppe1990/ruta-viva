@@ -119,3 +119,44 @@ export interface LearningState {
   daily: DailyProgress
   savedPhrases: SavedPhrase[]
 }
+
+export interface QuizBestScore {
+  points: number
+  correctCount: number
+  total: number
+  accuracy: number
+  durationSeconds: number
+}
+
+export interface LearnerSnapshot {
+  learning: LearningState
+  nativeConversations: Record<string, NativeChatMessage[]>
+  tutorMessages: TutorMessage[]
+  aiExercisesByCountry: Record<string, ExerciseItem[]>
+  quizBestScores: Record<string, QuizBestScore>
+}
+
+export interface CloudTenant {
+  id: number
+  slug: string
+  name: string
+}
+
+export interface CloudUser {
+  id: number
+  tenantId: number
+  email: string
+  displayName: string
+}
+
+export interface CloudAccount {
+  tenant: CloudTenant
+  user: CloudUser
+  expiresAt: string
+}
+
+export interface CloudSession extends CloudAccount {
+  token: string
+}
+
+export type SyncStatus = 'idle' | 'saving' | 'saved' | 'error'

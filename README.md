@@ -1,6 +1,6 @@
 # Ruta Viva
 
-Espanhol regional por país (Argentina, México, Espanha, Colômbia, Chile e Peru): exercícios diários, conversação com nativos, tutor de IA e caderno de frases. React 19 + Vite 8 num servidor Express (`server.ts`) com API Gemini.
+Espanhol regional por país (Argentina, México, Espanha, Colômbia, Chile e Peru): exercícios diários, conversação com nativos, tutor de IA e caderno de frases. React 19 + Vite 8 num servidor Express (`server.ts`) com API Gemini e SQLite multitenant.
 
 ## Comandos
 
@@ -8,7 +8,15 @@ Espanhol regional por país (Argentina, México, Espanha, Colômbia, Chile e Per
 - `npm run build` — gera `dist/` com o precache do service worker
 - `npm start` — produção (`NODE_ENV=production node server.ts`)
 - `npm run ci` — Prettier, ESLint, TypeScript e testes (um comando)
-- `npm test` — testes unitários (`tsx --test`)
+- `npm test` — testes unitários e de API (`tsx --test`)
+
+## SQLite multitenant
+
+- Banco em `DATABASE_PATH` (padrão `$CLEAT_DATA_DIR/ruta-viva.db` ou `data/ruta-viva.db`), criado e migrado no boot (`server/db.ts`, `server/schema.ts`).
+- Toda linha de dado do aluno carrega `tenant_id` e `user_id`; sessões são Bearer `rv_...` (hash SHA-256 no banco, validade de 30 dias) e resolvem tenant + usuário no servidor.
+- Tabelas: `tenants`, `users`, `sessions`, `learner_profiles`, `daily_completions`, `saved_phrases`, `native_conversations`, `tutor_messages`, `ai_exercises`, `quiz_best_scores`.
+- API: `POST /api/v1/auth/signup`, `POST /api/v1/auth/login`, `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`, `GET /api/v1/me/state`, `PUT /api/v1/me/state`.
+- No app, o botão de conta (ícone de pessoa no topo; menu no celular) cria/entra em um espaço e sincroniza o estado; sem conta o app segue local. Sair apaga os dados locais para outra conta não herdar progresso.
 
 ## PWA e OG
 
@@ -19,6 +27,7 @@ Espanhol regional por país (Argentina, México, Espanha, Colômbia, Chile e Per
 ## Variáveis
 
 - `GEMINI_API_KEY` — tutor, conversação e exercícios com IA.
+- `DATABASE_PATH` — arquivo SQLite do servidor.
 - `PORT` — porta HTTP (padrão 3000).
 
 ## Deploy

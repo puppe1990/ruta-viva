@@ -27,6 +27,8 @@ import { ExercisesView } from './components/ExercisesView'
 import { NativeChatView } from './components/NativeChatView'
 import { TutorPanel } from './components/TutorPanel'
 import { NotebookView } from './components/NotebookView'
+import { AccountPanel } from './components/AccountPanel'
+import { useCloudAccount } from './hooks/useCloudAccount'
 
 const STORAGE_STATE_KEY = 'ruta-viva-state-v1'
 const STORAGE_NATIVE_KEY = 'ruta-viva-native-v1'
@@ -52,6 +54,7 @@ export default function App() {
   const [quizChallengeMode, setQuizChallengeMode] = useState<QuizChallengeMode>('classic')
   const [tutorDrawerOpen, setTutorDrawerOpen] = useState(false)
   const [pendingTutorQuestion, setPendingTutorQuestion] = useState<string | null>(null)
+  const [accountOpen, setAccountOpen] = useState(false)
 
   const [state, setState] = useState<LearningState>(() => {
     try {
@@ -77,6 +80,23 @@ export default function App() {
 
   const [bestQuizScores, setBestQuizScores] = useState<Record<string, QuizBestScore>>(() =>
     loadJson<Record<string, QuizBestScore>>(STORAGE_QUIZ_BEST_KEY, {}),
+  )
+
+  const { session, syncStatus, handleAuthenticated, handleLogout } = useCloudAccount(
+    {
+      learning: state,
+      nativeConversations,
+      tutorMessages,
+      aiExercisesByCountry,
+      bestQuizScores,
+    },
+    {
+      setLearning: setState,
+      setNativeConversations,
+      setTutorMessages,
+      setAiExercisesByCountry,
+      setBestQuizScores,
+    },
   )
 
   useEffect(() => {
@@ -121,13 +141,17 @@ export default function App() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && tutorDrawerOpen) {
+      if (e.key !== 'Escape') return
+      if (tutorDrawerOpen) {
         setTutorDrawerOpen(false)
+      }
+      if (accountOpen) {
+        setAccountOpen(false)
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [tutorDrawerOpen])
+  }, [tutorDrawerOpen, accountOpen])
 
   const selectedCountry = useMemo(
     () => getCountryById(state.selectedCountryId),
@@ -292,8 +316,10 @@ export default function App() {
       <TopBar
         activeView={activeView}
         selectedCountryId={selectedCountry.id}
+        isSignedIn={Boolean(session)}
         onSelectView={setActiveView}
         onOpenTutorDrawer={() => setTutorDrawerOpen(true)}
+        onOpenAccount={() => setAccountOpen(true)}
       />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 lg:px-8 pt-6">
@@ -388,7 +414,9 @@ export default function App() {
             <span aria-hidden="true" className="mx-2">
               ·
             </span>
-            Seu progresso e conversas ficam salvos localmente neste navegador.
+            {session
+              ? `Seu progresso fica salvo no espaço ${session.tenant.name} e sincroniza entre navegadores.`
+              : 'Seu progresso e conversas ficam salvos localmente neste navegador. Crie uma conta para sincronizar.'}
           </p>
           <p>6 destinos hispânicos · Exercícios diários · Tutor em tempo real</p>
         </div>
@@ -422,6 +450,16 @@ export default function App() {
             />
           </div>
         </div>
+      )}
+
+      {accountOpen && (
+        <AccountPanel
+          session={session}
+          syncStatus={syncStatus}
+          onAuthenticated={handleAuthenticated}
+          onLogout={handleLogout}
+          onClose={() => setAccountOpen(false)}
+        />
       )}
     </div>
   )
