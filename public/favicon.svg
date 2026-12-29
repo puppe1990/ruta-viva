@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Ruta Viva">
+  <defs>
+    <linearGradient id="bg" x1="56" y1="40" x2="470" y2="486" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0E9F92" />
+      <stop offset="0.52" stop-color="#0F766E" />
+      <stop offset="1" stop-color="#134E4A" />
+    </linearGradient>
+    <radialGradient id="glow" cx="24%" cy="18%" r="68%">
+      <stop offset="0" stop-color="#5EEAD4" stop-opacity="0.42" />
+      <stop offset="1" stop-color="#5EEAD4" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="pin" x1="168" y1="124" x2="332" y2="398" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FDBA74" />
+      <stop offset="0.42" stop-color="#FB923C" />
+      <stop offset="0.78" stop-color="#EA580C" />
+      <stop offset="1" stop-color="#E11D48" />
+    </linearGradient>
+    <linearGradient id="sunCore" x1="382" y1="84" x2="416" y2="140" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FEF3C7" />
+      <stop offset="0.55" stop-color="#FCD34D" />
+      <stop offset="1" stop-color="#F59E0B" />
+    </linearGradient>
+    <filter id="pinShadow" x="-35%" y="-25%" width="170%" height="165%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#042F2E" flood-opacity="0.48" />
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg)" />
+  <rect width="512" height="512" fill="url(#glow)" />
+
+  <g fill="none" stroke="#FFF7EA">
+    <circle cx="250" cy="226" r="178" stroke-opacity="0.12" stroke-width="3" />
+    <circle cx="250" cy="226" r="204" stroke-opacity="0.07" stroke-width="2" />
+  </g>
+
+  <!-- Rota pontilhada chegando ao pin -->
+  <path
+    d="M62 446 C 104 420 146 452 194 430"
+    fill="none"
+    stroke="#FDE68A"
+    stroke-opacity="0.85"
+    stroke-width="8"
+    stroke-linecap="round"
+    stroke-dasharray="0.1 21"
+  />
+
+  <!-- Sol -->
+  <g>
+    <g stroke="#FCD34D" stroke-width="7" stroke-linecap="round" opacity="0.92">
+      <path d="M398 62 V 76" />
+      <path d="M398 148 V 162" />
+      <path d="M348 112 H 362" />
+      <path d="M434 112 H 448" />
+      <path d="M362.6 76.6 L 372.5 86.5" />
+      <path d="M423.5 137.5 L 433.4 147.4" />
+      <path d="M433.4 76.6 L 423.5 86.5" />
+      <path d="M372.5 137.5 L 362.6 147.4" />
+    </g>
+    <circle cx="398" cy="112" r="27" fill="url(#sunCore)" />
+  </g>
+
+  <!-- Pin com balão de fala -->
+  <g filter="url(#pinShadow)">
+    <path
+      d="M250 104 C 179 104 124 159 124 231 C 124 313 203 374 250 432 C 297 374 376 313 376 231 C 376 159 321 104 250 104 Z"
+      fill="url(#pin)"
+      stroke="#FFF7EA"
+      stroke-opacity="0.35"
+      stroke-width="3"
+    />
+  </g>
+  <path
+    d="M198 246 L 184 292 L 232 262 Z"
+    fill="#FFF9F2"
+  />
+  <rect x="178" y="162" width="144" height="104" rx="34" fill="#FFF9F2" />
+  <circle cx="214" cy="214" r="13" fill="#0D9488" />
+  <circle cx="250" cy="214" r="13" fill="#F59E0B" />
+  <circle cx="286" cy="214" r="13" fill="#E11D48" />
+
+  <!-- Brilhos -->
+  <path d="M96 122 L 102 138 L 118 144 L 102 150 L 96 166 L 90 150 L 74 144 L 90 138 Z" fill="#FFF7EA" opacity="0.78" />
+  <path d="M438 330 L 442 340 L 452 344 L 442 348 L 438 358 L 434 348 L 424 344 L 434 340 Z" fill="#FFF7EA" opacity="0.55" />
+</svg>

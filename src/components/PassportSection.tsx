@@ -1,24 +1,17 @@
-import { Award, Check, Stamp } from "lucide-react";
-import type { CountryId } from "../types";
-import type { CountryPassportEntry, PassportSummary } from "../utils/passport";
-import { getCountryTheme } from "../utils/themes";
-import { CountryFlag } from "./CountryFlag";
+import { Award, Check, Stamp } from 'lucide-react'
+import type { CountryId } from '../types'
+import type { CountryPassportEntry, PassportSummary } from '../utils/passport'
+import { getCountryTheme } from '../utils/themes'
+import { CountryFlag } from './CountryFlag'
 
 interface PassportSectionProps {
-  entries: CountryPassportEntry[];
-  summary: PassportSummary;
-  selectedCountryId: CountryId;
-  onSelectCountry: (id: CountryId) => void;
+  entries: CountryPassportEntry[]
+  summary: PassportSummary
+  selectedCountryId: CountryId
+  onSelectCountry: (id: CountryId) => void
 }
 
-const STAMP_ROTATIONS = [
-  "-rotate-3",
-  "rotate-2",
-  "-rotate-2",
-  "rotate-3",
-  "-rotate-1",
-  "rotate-2",
-];
+const STAMP_ROTATIONS = ['-rotate-3', 'rotate-2', '-rotate-2', 'rotate-3', '-rotate-1', 'rotate-2']
 
 export function PassportSection({
   entries,
@@ -45,7 +38,8 @@ export function PassportSection({
             Colecione os carimbos de cada país
           </h2>
           <p className="text-sm font-medium text-[#475569]">
-            Faça um exercício, um quiz, salve uma gíria ou converse com um nativo para carimbar o destino.
+            Faça um exercício, um quiz, salve uma gíria ou converse com um nativo para carimbar o
+            destino.
           </p>
         </div>
 
@@ -68,9 +62,9 @@ export function PassportSection({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {entries.map((entry, idx) => {
-          const theme = getCountryTheme(entry.countryId);
-          const isSelected = entry.countryId === selectedCountryId;
-          const rotation = entry.isStamped ? STAMP_ROTATIONS[idx % STAMP_ROTATIONS.length] : "";
+          const theme = getCountryTheme(entry.countryId)
+          const isSelected = entry.countryId === selectedCountryId
+          const rotation = entry.isStamped ? STAMP_ROTATIONS[idx % STAMP_ROTATIONS.length] : ''
 
           return (
             <button
@@ -78,7 +72,7 @@ export function PassportSection({
               type="button"
               onClick={() => onSelectCountry(entry.countryId)}
               className={`flex flex-col justify-between gap-4 rounded-[24px] border-2 bg-white p-5 text-left transition-all hover:-translate-y-0.5 shadow-xs ${
-                isSelected ? theme.ringActive : "border-[#FDE68A]/70 hover:border-[#FCD34D]"
+                isSelected ? theme.ringActive : 'border-[#FDE68A]/70 hover:border-[#FCD34D]'
               }`}
             >
               <div className="flex items-center justify-between gap-3">
@@ -98,10 +92,10 @@ export function PassportSection({
                 <div
                   className={`flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-full border-2 border-dashed text-center transition-all ${rotation} ${
                     entry.isGold
-                      ? "border-[#D97706] bg-[#FEF3C7] text-[#B45309] ring-2 ring-[#FDE68A]"
+                      ? 'border-[#D97706] bg-[#FEF3C7] text-[#B45309] ring-2 ring-[#FDE68A]'
                       : entry.isStamped
                         ? `${theme.softBorder} ${theme.softBg} ${theme.textAccent}`
-                        : "border-[#CBD5E1] bg-[#F8FAFC] text-[#94A3B8]"
+                        : 'border-[#CBD5E1] bg-[#F8FAFC] text-[#94A3B8]'
                   }`}
                 >
                   {entry.isGold ? (
@@ -125,12 +119,12 @@ export function PassportSection({
                   <div
                     key={m.id}
                     className={`flex flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-center ${
-                      m.done ? "bg-[#ECFDF5] text-[#047857]" : "bg-[#F8FAFC] text-[#94A3B8]"
+                      m.done ? 'bg-[#ECFDF5] text-[#047857]' : 'bg-[#F8FAFC] text-[#94A3B8]'
                     }`}
                   >
                     <span
                       className={`inline-flex h-4 w-4 items-center justify-center rounded-full ${
-                        m.done ? "bg-[#10B981] text-white" : "border border-[#CBD5E1] bg-white"
+                        m.done ? 'bg-[#10B981] text-white' : 'border border-[#CBD5E1] bg-white'
                       }`}
                     >
                       {m.done && <Check className="h-2.5 w-2.5" aria-hidden="true" />}
@@ -140,9 +134,9 @@ export function PassportSection({
                 ))}
               </div>
             </button>
-          );
+          )
         })}
       </div>
     </section>
-  );
+  )
 }

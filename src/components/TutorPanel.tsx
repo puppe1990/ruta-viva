@@ -1,30 +1,30 @@
-import { useEffect, useRef, useState } from "react";
-import { Loader2, MessageSquareHeart, Send, Trash2, Volume2, X } from "lucide-react";
-import { getCountryPrep } from "../data/countries";
-import type { CountryProfile, StudyLevel, TutorMessage } from "../types";
-import { speakSpanish } from "../utils/speech";
-import { getCountryTheme } from "../utils/themes";
-import { CountryFlag } from "./CountryFlag";
-import { RichText } from "./RichText";
+import { useEffect, useRef, useState } from 'react'
+import { Loader2, MessageSquareHeart, Send, Trash2, Volume2, X } from 'lucide-react'
+import { getCountryPrep } from '../data/countries'
+import type { CountryProfile, StudyLevel, TutorMessage } from '../types'
+import { speakSpanish } from '../utils/speech'
+import { getCountryTheme } from '../utils/themes'
+import { CountryFlag } from './CountryFlag'
+import { RichText } from './RichText'
 
 interface TutorPanelProps {
-  selectedCountry: CountryProfile;
-  level: StudyLevel;
-  messages: TutorMessage[];
-  pendingQuestion?: string | null;
-  contextLabel?: string;
-  variant: "page" | "drawer";
-  onClearPending?: () => void;
-  onUpdateMessages: (messages: TutorMessage[]) => void;
-  onClose?: () => void;
+  selectedCountry: CountryProfile
+  level: StudyLevel
+  messages: TutorMessage[]
+  pendingQuestion?: string | null
+  contextLabel?: string
+  variant: 'page' | 'drawer'
+  onClearPending?: () => void
+  onUpdateMessages: (messages: TutorMessage[]) => void
+  onClose?: () => void
 }
 
 const SUGGESTION_TINTS = [
-  "border-[#BAE6FD] bg-[#F0F9FF] text-[#0369A1] hover:bg-[#E0F2FE]",
-  "border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C] hover:bg-[#FFE4E6]",
-  "border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] hover:bg-[#FEF3C7]",
-  "border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] hover:bg-[#D1FAE5]",
-];
+  'border-[#BAE6FD] bg-[#F0F9FF] text-[#0369A1] hover:bg-[#E0F2FE]',
+  'border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C] hover:bg-[#FFE4E6]',
+  'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] hover:bg-[#FEF3C7]',
+  'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] hover:bg-[#D1FAE5]',
+]
 
 export function TutorPanel({
   selectedCountry,
@@ -37,55 +37,55 @@ export function TutorPanel({
   onUpdateMessages,
   onClose,
 }: TutorPanelProps) {
-  const [draft, setDraft] = useState("");
-  const [streaming, setStreaming] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const endRef = useRef<HTMLDivElement | null>(null);
+  const [draft, setDraft] = useState('')
+  const [streaming, setStreaming] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const endRef = useRef<HTMLDivElement | null>(null)
 
-  const prep = getCountryPrep(selectedCountry.id);
-  const theme = getCountryTheme(selectedCountry.id);
+  const prep = getCountryPrep(selectedCountry.id)
+  const theme = getCountryTheme(selectedCountry.id)
   const quickQuestions = [
     `Qual é a principal diferença do espanhol ${prep.de} para o neutro?`,
     `Me explique a pronúncia típica ${prep.de} com exemplos.`,
     `Quais falsos cognatos ${prep.de} mais confundem brasileiros?`,
     `Corrija esta frase como um nativo ${prep.de}: "Yo estoy buscando un café bueno cerca de acá".`,
-  ];
+  ]
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages.length, streaming]);
+    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+  }, [messages.length, streaming])
 
   const askQuestion = async (rawQuestion: string) => {
-    const question = rawQuestion.trim();
-    if (!question || streaming) return;
+    const question = rawQuestion.trim()
+    if (!question || streaming) return
 
     const userMsg: TutorMessage = {
       id: `tu-${Date.now()}`,
-      role: "user",
+      role: 'user',
       text: question,
       countryId: selectedCountry.id,
       contextLabel,
-    };
+    }
 
-    const assistantId = `ta-${Date.now()}`;
+    const assistantId = `ta-${Date.now()}`
     const placeholder: TutorMessage = {
       id: assistantId,
-      role: "assistant",
-      text: "",
+      role: 'assistant',
+      text: '',
       countryId: selectedCountry.id,
-    };
+    }
 
-    const priorHistory = messages.map((m) => ({ role: m.role, text: m.text }));
-    const optimistic = [...messages, userMsg, placeholder];
-    onUpdateMessages(optimistic);
-    setDraft("");
-    setError(null);
-    setStreaming(true);
+    const priorHistory = messages.map((m) => ({ role: m.role, text: m.text }))
+    const optimistic = [...messages, userMsg, placeholder]
+    onUpdateMessages(optimistic)
+    setDraft('')
+    setError(null)
+    setStreaming(true)
 
     try {
-      const response = await fetch("/api/chat/tutor", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const response = await fetch('/api/chat/tutor', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           countryName: selectedCountry.name,
           dialect: selectedCountry.dialect,
@@ -94,92 +94,90 @@ export function TutorPanel({
           history: priorHistory,
           message: question,
         }),
-      });
+      })
 
-      const contentType = response.headers.get("content-type") || "";
-      if (!response.ok && !contentType.includes("text/event-stream")) {
-        const errData = (await response.json().catch(() => ({}))) as { error?: string };
-        throw new Error(errData.error || "Não foi possível consultar o tutor agora.");
+      const contentType = response.headers.get('content-type') || ''
+      if (!response.ok && !contentType.includes('text/event-stream')) {
+        const errData = (await response.json().catch(() => ({}))) as { error?: string }
+        throw new Error(errData.error || 'Não foi possível consultar o tutor agora.')
       }
 
       if (!response.body) {
-        throw new Error("Resposta em streaming indisponível no navegador.");
+        throw new Error('Resposta em streaming indisponível no navegador.')
       }
 
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      let accumulated = "";
+      const reader = response.body.getReader()
+      const decoder = new TextDecoder()
+      let buffer = ''
+      let accumulated = ''
 
       while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
+        const { done, value } = await reader.read()
+        if (done) break
+        buffer += decoder.decode(value, { stream: true })
 
-        const chunks = buffer.split("\n\n");
-        buffer = chunks.pop() ?? "";
+        const chunks = buffer.split('\n\n')
+        buffer = chunks.pop() ?? ''
 
         for (const chunk of chunks) {
-          const line = chunk.split("\n").find((l) => l.startsWith("data:"));
-          if (!line) continue;
-          const payloadStr = line.replace(/^data:\s*/, "");
+          const line = chunk.split('\n').find((l) => l.startsWith('data:'))
+          if (!line) continue
+          const payloadStr = line.replace(/^data:\s*/, '')
           try {
             const payload = JSON.parse(payloadStr) as {
-              delta?: string;
-              error?: string;
-              done?: boolean;
-            };
+              delta?: string
+              error?: string
+              done?: boolean
+            }
             if (payload.error) {
-              throw new Error(payload.error);
+              throw new Error(payload.error)
             }
             if (payload.delta) {
-              accumulated += payload.delta;
+              accumulated += payload.delta
               onUpdateMessages(
-                optimistic.map((m) =>
-                  m.id === assistantId ? { ...m, text: accumulated } : m
-                )
-              );
+                optimistic.map((m) => (m.id === assistantId ? { ...m, text: accumulated } : m)),
+              )
             }
           } catch (parseErr) {
-            if (parseErr instanceof SyntaxError) continue;
-            throw parseErr;
+            if (parseErr instanceof SyntaxError) continue
+            throw parseErr
           }
         }
       }
 
       if (!accumulated.trim()) {
-        throw new Error("O tutor não retornou texto. Tente reformular sua dúvida.");
+        throw new Error('O tutor não retornou texto. Tente reformular sua dúvida.')
       }
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Erro ao conectar com o tutor em tempo real."
-      );
-      onUpdateMessages([...messages, userMsg]);
+      setError(err instanceof Error ? err.message : 'Erro ao conectar com o tutor em tempo real.')
+      onUpdateMessages([...messages, userMsg])
     } finally {
-      setStreaming(false);
+      setStreaming(false)
     }
-  };
+  }
 
   useEffect(() => {
     if (pendingQuestion && !streaming) {
-      const q = pendingQuestion;
-      onClearPending?.();
-      void askQuestion(q);
+      const q = pendingQuestion
+      onClearPending?.()
+      void askQuestion(q)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pendingQuestion]);
+  }, [pendingQuestion])
 
-  const inputId = variant === "drawer" ? "tutor-drawer-input" : "tutor-page-input";
+  const inputId = variant === 'drawer' ? 'tutor-drawer-input' : 'tutor-page-input'
 
   const panelContent = (
     <div
       className={`flex flex-col bg-white ${
-        variant === "drawer"
-          ? "h-full"
-          : "rounded-[26px] border-2 border-[#F1E4D8] min-h-[580px] max-h-[760px] overflow-hidden shadow-[0_12px_32px_-16px_rgba(30,41,59,0.2)]"
+        variant === 'drawer'
+          ? 'h-full'
+          : 'rounded-[26px] border-2 border-[#F1E4D8] min-h-[580px] max-h-[760px] overflow-hidden shadow-[0_12px_32px_-16px_rgba(30,41,59,0.2)]'
       }`}
     >
-      <div className={`flex items-center justify-between gap-3 border-b-2 border-[#F3E8DD] px-5 py-4 bg-gradient-to-r ${theme.heroGradient}`}>
+      <div
+        className={`flex items-center justify-between gap-3 border-b-2 border-[#F3E8DD] px-5 py-4 bg-gradient-to-r ${theme.heroGradient}`}
+      >
         <div className="flex items-center gap-3 min-w-0">
           <span
             className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white shadow-xs ${theme.avatarBg}`}
@@ -191,7 +189,7 @@ export function TutorPanel({
               Tutor em tempo real
             </h2>
             <p className="text-xs font-bold text-[#475569] truncate">
-              {variant === "drawer"
+              {variant === 'drawer'
                 ? `${selectedCountry.name} · ${level}`
                 : `${selectedCountry.name} · ${selectedCountry.dialect} · ${level}`}
             </p>
@@ -203,8 +201,8 @@ export function TutorPanel({
             <button
               type="button"
               onClick={() => {
-                onUpdateMessages([]);
-                setError(null);
+                onUpdateMessages([])
+                setError(null)
               }}
               aria-label="Limpar conversa do tutor"
               className="inline-flex h-9 w-9 items-center justify-center rounded-xl border-2 border-white bg-white/90 text-[#475569] hover:text-[#BE123C]"
@@ -212,7 +210,7 @@ export function TutorPanel({
               <Trash2 className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
-          {variant === "drawer" && onClose && (
+          {variant === 'drawer' && onClose && (
             <button
               type="button"
               onClick={onClose}
@@ -233,7 +231,8 @@ export function TutorPanel({
                 Pergunte qualquer dúvida sobre espanhol
               </p>
               <p className="text-sm font-medium leading-relaxed text-[#475569]">
-                Explico gramática, gírias regionais, pronúncia e falsos cognatos comparando o espanhol {prep.de} com outros países — ou cole uma frase para eu corrigir na hora.
+                Explico gramática, gírias regionais, pronúncia e falsos cognatos comparando o
+                espanhol {prep.de} com outros países — ou cole uma frase para eu corrigir na hora.
               </p>
             </div>
 
@@ -257,12 +256,9 @@ export function TutorPanel({
           </div>
         ) : (
           messages.map((msg) => {
-            const isUser = msg.role === "user";
+            const isUser = msg.role === 'user'
             return (
-              <div
-                key={msg.id}
-                className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
-              >
+              <div key={msg.id} className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}>
                 <div
                   className={`max-w-[90%] rounded-2xl px-4 py-3 shadow-xs ${
                     isUser
@@ -279,11 +275,11 @@ export function TutorPanel({
                         <button
                           type="button"
                           onClick={() => {
-                            const quoted = msg.text.match(/"([^"]{3,120})"/);
+                            const quoted = msg.text.match(/"([^"]{3,120})"/)
                             speakSpanish(
                               quoted?.[1] ?? msg.text.slice(0, 120),
-                              selectedCountry.speechLocale
-                            );
+                              selectedCountry.speechLocale,
+                            )
                           }}
                           aria-label="Ouvir exemplo em espanhol"
                           className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold ${theme.softBg} ${theme.textAccent}`}
@@ -295,13 +291,16 @@ export function TutorPanel({
                     </div>
                   ) : (
                     <div className="flex items-center gap-2 text-sm font-bold text-[#64748B]">
-                      <Loader2 className={`h-4 w-4 animate-spin ${theme.textAccent}`} aria-hidden="true" />
+                      <Loader2
+                        className={`h-4 w-4 animate-spin ${theme.textAccent}`}
+                        aria-hidden="true"
+                      />
                       <span>Preparando explicação...</span>
                     </div>
                   )}
                 </div>
               </div>
-            );
+            )
           })
         )}
 
@@ -318,8 +317,8 @@ export function TutorPanel({
 
       <form
         onSubmit={(e) => {
-          e.preventDefault();
-          askQuestion(draft);
+          e.preventDefault()
+          askQuestion(draft)
         }}
         className="border-t-2 border-[#F3E8DD] bg-[#FFF9F2] p-4 flex items-center gap-2"
       >
@@ -350,15 +349,17 @@ export function TutorPanel({
         </button>
       </form>
     </div>
-  );
+  )
 
-  if (variant === "drawer") {
-    return panelContent;
+  if (variant === 'drawer') {
+    return panelContent
   }
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 pb-16 pt-2">
-      <div className={`rounded-[26px] border-2 bg-gradient-to-r p-6 ${theme.softBorder} ${theme.heroGradient}`}>
+      <div
+        className={`rounded-[26px] border-2 bg-gradient-to-r p-6 ${theme.softBorder} ${theme.heroGradient}`}
+      >
         <div className="flex items-center gap-2 text-xs font-bold text-[#475569]">
           <CountryFlag countryId={selectedCountry.id} size="sm" />
           <span>Explicações em tempo real</span>
@@ -371,5 +372,5 @@ export function TutorPanel({
       </div>
       {panelContent}
     </div>
-  );
+  )
 }

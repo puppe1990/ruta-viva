@@ -1,21 +1,13 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  Bookmark,
-  BookmarkCheck,
-  Languages,
-  Loader2,
-  RotateCcw,
-  Send,
-  Volume2,
-} from "lucide-react";
-import { getCountryPrep } from "../data/countries";
+import { useEffect, useRef, useState } from 'react'
+import { Bookmark, BookmarkCheck, Languages, Loader2, RotateCcw, Send, Volume2 } from 'lucide-react'
+import { getCountryPrep } from '../data/countries'
 import {
   buildCustomScenarioPersona,
   buildFlirtPersona,
   EXTRA_SCENARIOS,
   type FlirtGender,
   type FlirtVibe,
-} from "../data/scenarios";
+} from '../data/scenarios'
 import type {
   CountryId,
   CountryProfile,
@@ -23,44 +15,44 @@ import type {
   NativePersona,
   SavedPhrase,
   StudyLevel,
-} from "../types";
-import { speakSpanish } from "../utils/speech";
-import { getCountryTheme } from "../utils/themes";
-import { CountryFlag } from "./CountryFlag";
-import { CountryImage } from "./CountryImage";
+} from '../types'
+import { speakSpanish } from '../utils/speech'
+import { getCountryTheme } from '../utils/themes'
+import { CountryFlag } from './CountryFlag'
+import { CountryImage } from './CountryImage'
 
 const FLIRT_GENDER_OPTIONS: Array<{ value: FlirtGender; label: string }> = [
-  { value: "feminino", label: "Ela" },
-  { value: "masculino", label: "Ele" },
-];
+  { value: 'feminino', label: 'Ela' },
+  { value: 'masculino', label: 'Ele' },
+]
 
 const FLIRT_VIBE_OPTIONS: Array<{ value: FlirtVibe; label: string }> = [
-  { value: "romantico", label: "Romântico" },
-  { value: "bem-humorado", label: "Bem-humorado" },
-  { value: "direto", label: "Direto" },
-];
+  { value: 'romantico', label: 'Romântico' },
+  { value: 'bem-humorado', label: 'Bem-humorado' },
+  { value: 'direto', label: 'Direto' },
+]
 
 interface NativeChatViewProps {
-  countries: CountryProfile[];
-  selectedCountry: CountryProfile;
-  level: StudyLevel;
-  savedPhrases: SavedPhrase[];
-  conversations: Record<string, NativeChatMessage[]>;
-  onSelectCountry: (id: CountryId) => void;
-  onUpdateConversation: (personaId: string, messages: NativeChatMessage[]) => void;
-  onToggleSavePhrase: (phrase: Omit<SavedPhrase, "mastered" | "savedAt">) => void;
-  onAskTutorAbout: (question: string) => void;
+  countries: CountryProfile[]
+  selectedCountry: CountryProfile
+  level: StudyLevel
+  savedPhrases: SavedPhrase[]
+  conversations: Record<string, NativeChatMessage[]>
+  onSelectCountry: (id: CountryId) => void
+  onUpdateConversation: (personaId: string, messages: NativeChatMessage[]) => void
+  onToggleSavePhrase: (phrase: Omit<SavedPhrase, 'mastered' | 'savedAt'>) => void
+  onAskTutorAbout: (question: string) => void
 }
 
 function buildOpeningMessage(persona: NativePersona): NativeChatMessage {
   return {
     id: `${persona.id}-open`,
-    role: "assistant",
+    role: 'assistant',
     text: persona.openingEs,
     translationPt: persona.openingPt,
     slangNotes: persona.openingSlang,
     suggestedReplies: persona.starterReplies,
-  };
+  }
 }
 
 export function NativeChatView({
@@ -74,78 +66,82 @@ export function NativeChatView({
   onToggleSavePhrase,
   onAskTutorAbout,
 }: NativeChatViewProps) {
-  const [personaId, setPersonaId] = useState(selectedCountry.personas[0].id);
-  const [flirtGender, setFlirtGender] = useState<FlirtGender>("feminino");
-  const [flirtVibe, setFlirtVibe] = useState<FlirtVibe>("romantico");
-  const [draft, setDraft] = useState("");
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [showTranslations, setShowTranslations] = useState(true);
-  const endRef = useRef<HTMLDivElement | null>(null);
+  const [personaId, setPersonaId] = useState(selectedCountry.personas[0].id)
+  const [flirtGender, setFlirtGender] = useState<FlirtGender>('feminino')
+  const [flirtVibe, setFlirtVibe] = useState<FlirtVibe>('romantico')
+  const [draft, setDraft] = useState('')
+  const [sending, setSending] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [showTranslations, setShowTranslations] = useState(true)
+  const endRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     setPersonaId((prev) => {
-      if (prev.includes("-scn-flerte")) {
-        return `${selectedCountry.id}-scn-flerte-${flirtGender}-${flirtVibe}`;
+      const flirtId = `${selectedCountry.id}-scn-flerte-${flirtGender}-${flirtVibe}`
+      if (prev === flirtId) {
+        return prev
       }
-      return selectedCountry.personas[0].id;
-    });
-    setError(null);
-  }, [selectedCountry]);
+      if (prev.includes('-scn-flerte')) {
+        return flirtId
+      }
+      return selectedCountry.personas[0].id
+    })
+    setError(null)
+  }, [selectedCountry, flirtGender, flirtVibe])
 
-  const prep = getCountryPrep(selectedCountry.id);
-  const theme = getCountryTheme(selectedCountry.id);
-  const isFlirtMode = personaId.includes("-scn-flerte");
-  const flirtPersona = buildFlirtPersona(selectedCountry, flirtGender, flirtVibe);
+  const prep = getCountryPrep(selectedCountry.id)
+  const theme = getCountryTheme(selectedCountry.id)
+  const isFlirtMode = personaId.includes('-scn-flerte')
+  const flirtPersona = buildFlirtPersona(selectedCountry, flirtGender, flirtVibe)
 
   const extraPersonas = EXTRA_SCENARIOS.map((tpl) =>
-    tpl.id === "flerte" ? flirtPersona : buildCustomScenarioPersona(selectedCountry, tpl)
-  );
-  const allPersonas = [...selectedCountry.personas, ...extraPersonas];
+    tpl.id === 'flerte' ? flirtPersona : buildCustomScenarioPersona(selectedCountry, tpl),
+  )
+  const allPersonas = [...selectedCountry.personas, ...extraPersonas]
   const persona = isFlirtMode
     ? flirtPersona
-    : allPersonas.find((p) => p.id === personaId) ?? selectedCountry.personas[0];
+    : (allPersonas.find((p) => p.id === personaId) ?? selectedCountry.personas[0])
 
   const messages = conversations[persona.id]?.length
     ? conversations[persona.id]
-    : [buildOpeningMessage(persona)];
+    : [buildOpeningMessage(persona)]
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [messages.length, sending]);
+    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+  }, [messages.length, sending])
 
-  const lastAssistantMsg = [...messages].reverse().find((m) => m.role === "assistant");
-  const quickReplies = lastAssistantMsg?.suggestedReplies ?? persona.starterReplies;
+  const lastAssistantMsg = [...messages].reverse().find((m) => m.role === 'assistant')
+  const quickReplies = lastAssistantMsg?.suggestedReplies ?? persona.starterReplies
 
-  const isSaved = (id: string) => savedPhrases.some((p) => p.id === id);
+  const isSaved = (id: string) => savedPhrases.some((p) => p.id === id)
 
   const selectFlirtConfig = (nextGender: FlirtGender, nextVibe: FlirtVibe) => {
-    setFlirtGender(nextGender);
-    setFlirtVibe(nextVibe);
-    setPersonaId(`${selectedCountry.id}-scn-flerte-${nextGender}-${nextVibe}`);
-    setError(null);
-  };
+    setFlirtGender(nextGender)
+    setFlirtVibe(nextVibe)
+    setPersonaId(`${selectedCountry.id}-scn-flerte-${nextGender}-${nextVibe}`)
+    setError(null)
+  }
 
   const sendMessage = async (textToSend: string) => {
-    const clean = textToSend.trim();
-    if (!clean || sending) return;
+    const clean = textToSend.trim()
+    if (!clean || sending) return
 
     const userMsg: NativeChatMessage = {
       id: `u-${Date.now()}`,
-      role: "user",
+      role: 'user',
       text: clean,
-    };
+    }
 
-    const nextHistory = [...messages, userMsg];
-    onUpdateConversation(persona.id, nextHistory);
-    setDraft("");
-    setError(null);
-    setSending(true);
+    const nextHistory = [...messages, userMsg]
+    onUpdateConversation(persona.id, nextHistory)
+    setDraft('')
+    setError(null)
+    setSending(true)
 
     try {
-      const response = await fetch("/api/chat/native", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+      const response = await fetch('/api/chat/native', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           countryName: selectedCountry.name,
           dialect: selectedCountry.dialect,
@@ -158,49 +154,49 @@ export function NativeChatView({
           history: messages.map((m) => ({ role: m.role, text: m.text })),
           message: clean,
         }),
-      });
+      })
 
       const data = (await response.json()) as {
-        reply?: string;
-        translationPt?: string;
-        slangNotes?: Array<{ term: string; meaningPt: string }>;
-        suggestedReplies?: string[];
-        feedbackPt?: string;
-        error?: string;
-      };
+        reply?: string
+        translationPt?: string
+        slangNotes?: Array<{ term: string; meaningPt: string }>
+        suggestedReplies?: string[]
+        feedbackPt?: string
+        error?: string
+      }
 
       if (!response.ok || !data.reply) {
-        throw new Error(data.error || "Não foi possível obter resposta do nativo agora.");
+        throw new Error(data.error || 'Não foi possível obter resposta do nativo agora.')
       }
 
       const botMsg: NativeChatMessage = {
         id: `a-${Date.now()}`,
-        role: "assistant",
+        role: 'assistant',
         text: data.reply,
         translationPt: data.translationPt,
         slangNotes: data.slangNotes,
         suggestedReplies: data.suggestedReplies,
         feedbackPt: data.feedbackPt,
-      };
+      }
 
-      onUpdateConversation(persona.id, [...nextHistory, botMsg]);
+      onUpdateConversation(persona.id, [...nextHistory, botMsg])
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Erro ao enviar mensagem para a conversação."
-      );
+      setError(err instanceof Error ? err.message : 'Erro ao enviar mensagem para a conversação.')
     } finally {
-      setSending(false);
+      setSending(false)
     }
-  };
+  }
 
   const handleReset = () => {
-    onUpdateConversation(persona.id, [buildOpeningMessage(persona)]);
-    setError(null);
-  };
+    onUpdateConversation(persona.id, [buildOpeningMessage(persona)])
+    setError(null)
+  }
 
   return (
     <div className="space-y-6 pb-16 pt-2">
-      <div className={`flex flex-col gap-4 rounded-[26px] border-2 bg-gradient-to-r p-6 sm:flex-row sm:items-center sm:justify-between ${theme.softBorder} ${theme.heroGradient}`}>
+      <div
+        className={`flex flex-col gap-4 rounded-[26px] border-2 bg-gradient-to-r p-6 sm:flex-row sm:items-center sm:justify-between ${theme.softBorder} ${theme.heroGradient}`}
+      >
         <div>
           <div className="flex items-center gap-2 text-xs font-bold text-[#475569]">
             <CountryFlag countryId={selectedCountry.id} size="sm" />
@@ -259,20 +255,20 @@ export function NativeChatView({
             <p className="text-xs font-bold text-[#64748B]">Escolha o personagem</p>
             <div className="space-y-2.5">
               {selectedCountry.personas.map((p) => {
-                const active = p.id === persona.id;
+                const active = p.id === persona.id
                 return (
                   <button
                     key={p.id}
                     type="button"
                     onClick={() => {
-                      setPersonaId(p.id);
-                      setError(null);
+                      setPersonaId(p.id)
+                      setError(null)
                     }}
                     aria-pressed={active}
                     className={`flex w-full items-center gap-3.5 rounded-2xl border-2 p-4 text-left transition-all ${
                       active
                         ? `${theme.ringActive} ${theme.softBg}/60`
-                        : "border-[#F1E4D8] bg-white hover:border-[#CBD5E1]"
+                        : 'border-[#F1E4D8] bg-white hover:border-[#CBD5E1]'
                     }`}
                   >
                     <span
@@ -289,7 +285,7 @@ export function NativeChatView({
                       </p>
                     </div>
                   </button>
-                );
+                )
               })}
             </div>
           </div>
@@ -298,35 +294,35 @@ export function NativeChatView({
             <p className="text-xs font-bold text-[#64748B]">Mais cenários do dia a dia</p>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
               {EXTRA_SCENARIOS.map((tpl) => {
-                const isFlirtTpl = tpl.id === "flerte";
+                const isFlirtTpl = tpl.id === 'flerte'
                 const scnPersona = isFlirtTpl
                   ? flirtPersona
-                  : buildCustomScenarioPersona(selectedCountry, tpl);
-                const active = isFlirtTpl ? isFlirtMode : scnPersona.id === persona.id;
+                  : buildCustomScenarioPersona(selectedCountry, tpl)
+                const active = isFlirtTpl ? isFlirtMode : scnPersona.id === persona.id
                 return (
                   <button
                     key={tpl.id}
                     type="button"
                     onClick={() => {
-                      setPersonaId(scnPersona.id);
-                      setError(null);
+                      setPersonaId(scnPersona.id)
+                      setError(null)
                     }}
                     aria-pressed={active}
                     className={`flex w-full flex-col rounded-2xl border-2 px-4 py-3 text-left transition-all ${
                       active
                         ? `${theme.ringActive} ${theme.softBg}/60`
-                        : "border-[#F1E4D8] bg-white hover:border-[#CBD5E1]"
+                        : 'border-[#F1E4D8] bg-white hover:border-[#CBD5E1]'
                     }`}
                   >
                     <span className="font-bold text-sm text-[#1E293B]">
-                      {tpl.label} ·{" "}
+                      {tpl.label} ·{' '}
                       <span className="font-semibold text-[#64748B]">{scnPersona.name}</span>
                     </span>
                     <span className="mt-0.5 text-xs font-medium text-[#64748B]">
                       {tpl.shortDesc}
                     </span>
                   </button>
-                );
+                )
               })}
             </div>
           </div>
@@ -334,7 +330,9 @@ export function NativeChatView({
 
         {/* Right: Chat Panel */}
         <section className="lg:col-span-8 flex flex-col overflow-hidden rounded-[26px] border-2 border-[#F1E4D8] bg-white min-h-[540px] max-h-[720px] shadow-[0_12px_32px_-16px_rgba(30,41,59,0.2)]">
-          <div className={`flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#F3E8DD] px-5 py-3.5 ${theme.softBg}/40`}>
+          <div
+            className={`flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#F3E8DD] px-5 py-3.5 ${theme.softBg}/40`}
+          >
             <div className="flex items-center gap-3">
               <span
                 className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl font-display text-base font-bold text-white shadow-xs ${theme.avatarBg}`}
@@ -342,9 +340,7 @@ export function NativeChatView({
                 {persona.name.charAt(0)}
               </span>
               <div>
-                <h2 className="font-display text-lg font-bold text-[#1E293B]">
-                  {persona.name}
-                </h2>
+                <h2 className="font-display text-lg font-bold text-[#1E293B]">{persona.name}</h2>
                 <p className="text-xs font-semibold text-[#64748B]">
                   {persona.role} · {persona.neighborhood}
                 </p>
@@ -359,11 +355,11 @@ export function NativeChatView({
                 className={`inline-flex items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors ${
                   showTranslations
                     ? `${theme.softBorder} bg-white ${theme.textAccent}`
-                    : "border-[#E2E8F0] bg-white text-[#475569]"
+                    : 'border-[#E2E8F0] bg-white text-[#475569]'
                 }`}
               >
                 <Languages className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{showTranslations ? "Ocultar tradução" : "Mostrar tradução"}</span>
+                <span>{showTranslations ? 'Ocultar tradução' : 'Mostrar tradução'}</span>
               </button>
               <button
                 type="button"
@@ -381,7 +377,7 @@ export function NativeChatView({
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold text-[#9F1239]">Par:</span>
                 {FLIRT_GENDER_OPTIONS.map((opt) => {
-                  const active = flirtGender === opt.value;
+                  const active = flirtGender === opt.value
                   return (
                     <button
                       key={opt.value}
@@ -390,20 +386,20 @@ export function NativeChatView({
                       onClick={() => selectFlirtConfig(opt.value, flirtVibe)}
                       className={`rounded-xl border-2 px-3 py-1 text-xs font-bold transition-colors ${
                         active
-                          ? "border-[#E11D48] bg-[#E11D48] text-white"
-                          : "border-[#FBCFE8] bg-white text-[#9F1239] hover:bg-[#FFE4EC]"
+                          ? 'border-[#E11D48] bg-[#E11D48] text-white'
+                          : 'border-[#FBCFE8] bg-white text-[#9F1239] hover:bg-[#FFE4EC]'
                       }`}
                     >
                       {opt.label}
                     </button>
-                  );
+                  )
                 })}
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold text-[#9F1239]">Vibe:</span>
                 {FLIRT_VIBE_OPTIONS.map((opt) => {
-                  const active = flirtVibe === opt.value;
+                  const active = flirtVibe === opt.value
                   return (
                     <button
                       key={opt.value}
@@ -412,13 +408,13 @@ export function NativeChatView({
                       onClick={() => selectFlirtConfig(flirtGender, opt.value)}
                       className={`rounded-xl border-2 px-3 py-1 text-xs font-bold transition-colors ${
                         active
-                          ? "border-[#E11D48] bg-[#E11D48] text-white"
-                          : "border-[#FBCFE8] bg-white text-[#9F1239] hover:bg-[#FFE4EC]"
+                          ? 'border-[#E11D48] bg-[#E11D48] text-white'
+                          : 'border-[#FBCFE8] bg-white text-[#9F1239] hover:bg-[#FFE4EC]'
                       }`}
                     >
                       {opt.label}
                     </button>
-                  );
+                  )
                 })}
               </div>
             </div>
@@ -427,11 +423,11 @@ export function NativeChatView({
           {/* Messages */}
           <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5 bg-[#FFFDF9]/50">
             {messages.map((msg) => {
-              const isUser = msg.role === "user";
+              const isUser = msg.role === 'user'
               return (
                 <div
                   key={msg.id}
-                  className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
+                  className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
                 >
                   <div
                     className={`max-w-[88%] rounded-2xl px-4 py-3.5 shadow-xs ${
@@ -466,8 +462,8 @@ export function NativeChatView({
                           Expressões usadas nesta fala:
                         </p>
                         {msg.slangNotes.map((note) => {
-                          const noteId = `slang-${selectedCountry.id}-${note.term.toLowerCase().replace(/\s+/g, "-")}`;
-                          const saved = isSaved(noteId);
+                          const noteId = `slang-${selectedCountry.id}-${note.term.toLowerCase().replace(/\s+/g, '-')}`
+                          const saved = isSaved(noteId)
                           return (
                             <div
                               key={note.term}
@@ -505,7 +501,7 @@ export function NativeChatView({
                                 )}
                               </button>
                             </div>
-                          );
+                          )
                         })}
                       </div>
                     )}
@@ -518,7 +514,7 @@ export function NativeChatView({
                         type="button"
                         onClick={() =>
                           onAskTutorAbout(
-                            `Na conversa com ${persona.name} (${selectedCountry.name}), recebi esta dica: "${msg.feedbackPt}". Pode explicar melhor?`
+                            `Na conversa com ${persona.name} (${selectedCountry.name}), recebi esta dica: "${msg.feedbackPt}". Pode explicar melhor?`,
                           )
                         }
                         className={`font-bold underline ${theme.textAccent}`}
@@ -528,12 +524,15 @@ export function NativeChatView({
                     </div>
                   )}
                 </div>
-              );
+              )
             })}
 
             {sending && (
               <div className="flex items-center gap-2 text-sm font-bold text-[#64748B]">
-                <Loader2 className={`h-4 w-4 animate-spin ${theme.textAccent}`} aria-hidden="true" />
+                <Loader2
+                  className={`h-4 w-4 animate-spin ${theme.textAccent}`}
+                  aria-hidden="true"
+                />
                 <span>{persona.name} está respondendo...</span>
               </div>
             )}
@@ -569,8 +568,8 @@ export function NativeChatView({
 
             <form
               onSubmit={(e) => {
-                e.preventDefault();
-                sendMessage(draft);
+                e.preventDefault()
+                sendMessage(draft)
               }}
               className="flex items-center gap-2"
             >
@@ -600,5 +599,5 @@ export function NativeChatView({
         </section>
       </div>
     </div>
-  );
+  )
 }

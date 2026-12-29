@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Nunito:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body {
+        position: relative;
+        font-family:
+          'Nunito',
+          -apple-system,
+          sans-serif;
+        color: #1e293b;
+        background:
+          radial-gradient(560px 420px at 5% -6%, rgba(254, 215, 170, 0.9), transparent 64%),
+          radial-gradient(660px 540px at 99% 0%, rgba(186, 230, 253, 0.8), transparent 66%),
+          radial-gradient(700px 520px at 78% 108%, rgba(251, 207, 232, 0.62), transparent 68%),
+          #fff9f2;
+      }
+      .dots {
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(rgba(30, 41, 59, 0.07) 1.2px, transparent 1.4px);
+        background-size: 24px 24px;
+        -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 45%, black 20%, transparent 88%);
+        mask-image: radial-gradient(ellipse 70% 70% at 50% 45%, black 20%, transparent 88%);
+        opacity: 0.55;
+        pointer-events: none;
+      }
+      .halo {
+        position: absolute;
+        width: 560px;
+        height: 560px;
+        right: -30px;
+        top: 36px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 42% 34%,
+          rgba(255, 255, 255, 0.95),
+          rgba(255, 240, 220, 0.72) 48%,
+          rgba(255, 247, 237, 0) 71%
+        );
+        pointer-events: none;
+      }
+      .halo::before,
+      .halo::after {
+        content: '';
+        position: absolute;
+        border-radius: 50%;
+        border: 2px dashed rgba(15, 118, 110, 0.22);
+      }
+      .halo::before {
+        inset: 18px;
+      }
+      .halo::after {
+        inset: 68px;
+        border-color: rgba(234, 88, 12, 0.18);
+        border-style: solid;
+      }
+
+      .copy {
+        position: absolute;
+        left: 68px;
+        top: 46px;
+        width: 565px;
+        z-index: 2;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .brand img {
+        width: 70px;
+        height: 70px;
+        border-radius: 18px;
+        box-shadow: 0 14px 28px rgba(15, 118, 110, 0.28);
+        display: block;
+      }
+      .wordmark {
+        font-family: 'Fredoka', 'Nunito', sans-serif;
+        font-weight: 700;
+        font-size: 46px;
+        line-height: 1;
+        letter-spacing: -0.02em;
+        color: #1e293b;
+      }
+      .wordmark span {
+        color: #ea580c;
+      }
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        margin-top: 28px;
+        padding: 8px 14px 8px 12px;
+        border-radius: 999px;
+        border: 1.5px solid #f2e3d4;
+        background: rgba(255, 255, 255, 0.72);
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 13px;
+        font-weight: 500;
+        letter-spacing: 0.13em;
+        color: #0f766e;
+      }
+      .eyebrow::before {
+        content: '';
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #0d9488;
+        box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.16);
+      }
+      h1 {
+        margin-top: 18px;
+        font-family: 'Fredoka', 'Nunito', sans-serif;
+        font-weight: 700;
+        font-size: 68px;
+        line-height: 0.99;
+        letter-spacing: -0.022em;
+        color: #1e293b;
+      }
+      h1 .accent {
+        background: linear-gradient(94deg, #ea580c 8%, #e11d48 92%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .lead {
+        margin-top: 20px;
+        max-width: 480px;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1.44;
+        color: #475569;
+      }
+      .lead strong {
+        color: #1e293b;
+        font-weight: 800;
+      }
+      .bottom {
+        margin-top: 26px;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+      .flags {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .flag {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        border: 2.5px solid #ffffff;
+        box-shadow: 0 5px 12px rgba(120, 83, 50, 0.2);
+        overflow: hidden;
+        flex: none;
+        background: #ffffff;
+      }
+      .url {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 11px 17px;
+        border-radius: 999px;
+        border: 2px solid #f3e8dd;
+        background: #ffffff;
+        box-shadow: 0 8px 20px rgba(130, 90, 50, 0.09);
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 14.5px;
+        font-weight: 500;
+        color: #1e293b;
+        white-space: nowrap;
+      }
+      .url i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #0d9488;
+        flex: none;
+      }
+
+      .phone {
+        position: absolute;
+        left: 768px;
+        top: 44px;
+        width: 300px;
+        padding: 10px;
+        border-radius: 48px;
+        background: linear-gradient(160deg, #273449 0%, #1e293b 46%, #0f172a 100%);
+        box-shadow:
+          0 44px 70px rgba(30, 41, 59, 0.32),
+          0 14px 28px rgba(30, 41, 59, 0.2),
+          inset 0 0 0 2px rgba(255, 255, 255, 0.1);
+        transform: rotate(2.4deg);
+        z-index: 3;
+      }
+      .phone img {
+        display: block;
+        width: 280px;
+        height: 610px;
+        object-fit: cover;
+        object-position: top center;
+        border-radius: 38px;
+      }
+
+      .bubble {
+        position: absolute;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 9px 16px 10px 11px;
+        border-radius: 17px;
+        border: 1.5px solid #f1e4d8;
+        background: #ffffff;
+        box-shadow:
+          0 16px 30px rgba(120, 83, 50, 0.2),
+          0 3px 8px rgba(120, 83, 50, 0.08);
+        white-space: nowrap;
+      }
+      .bubble .flag {
+        width: 30px;
+        height: 30px;
+        margin: 0;
+        border-width: 2px;
+        box-shadow: 0 3px 8px rgba(120, 83, 50, 0.16);
+      }
+      .bubble .label {
+        display: block;
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 9px;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        color: #94a3b8;
+        line-height: 1.2;
+        text-transform: uppercase;
+      }
+      .bubble .slang {
+        display: block;
+        font-family: 'Fredoka', 'Nunito', sans-serif;
+        font-size: 21px;
+        font-weight: 600;
+        line-height: 1.12;
+        color: #1e293b;
+        letter-spacing: -0.01em;
+      }
+      .bubble-ar {
+        left: 568px;
+        top: 116px;
+        transform: rotate(-3deg);
+      }
+      .bubble-mx {
+        right: 20px;
+        top: 186px;
+        transform: rotate(3.2deg);
+      }
+      .bubble-cl {
+        left: 618px;
+        top: 428px;
+        transform: rotate(2deg);
+      }
+      .bubble-pe {
+        right: 26px;
+        top: 478px;
+        transform: rotate(-2.6deg);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dots"></div>
+    <div class="halo"></div>
+
+    <div class="copy">
+      <div class="brand">
+        <img src="../public/favicon.svg" alt="" />
+        <div class="wordmark">Ruta <span>Viva</span></div>
+      </div>
+
+      <div class="eyebrow">ESPANHOL REGIONAL · 6 PAÍSES</div>
+
+      <h1>
+        Espanhol vivo,<br />
+        do país que<br />
+        <span class="accent">você escolher.</span>
+      </h1>
+
+      <p class="lead">
+        Exercícios diários, conversação com nativos e tutor de IA em tempo real — no sotaque de
+        <strong>Argentina, México, Espanha, Colômbia, Chile ou Peru</strong>.
+      </p>
+
+      <div class="bottom">
+        <div class="flags">
+          <svg class="flag" viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="12" fill="#38BDF8" />
+            <rect width="36" height="12" y="12" fill="#FFFFFF" />
+            <rect width="36" height="12" y="24" fill="#38BDF8" />
+            <circle cx="18" cy="18" r="4" fill="#F59E0B" />
+          </svg>
+          <svg class="flag" viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="12" height="36" fill="#10B981" />
+            <rect width="12" height="36" x="12" fill="#FFFFFF" />
+            <rect width="12" height="36" x="24" fill="#E11D48" />
+            <circle cx="18" cy="18" r="3.6" fill="#B45309" />
+          </svg>
+          <svg class="flag" viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="9" fill="#DC2626" />
+            <rect width="36" height="18" y="9" fill="#FBBF24" />
+            <rect width="36" height="9" y="27" fill="#DC2626" />
+            <rect x="9" y="14" width="5" height="8" rx="2" fill="#B91C1C" />
+          </svg>
+          <svg class="flag" viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="18" fill="#FACC15" />
+            <rect width="36" height="9" y="18" fill="#2563EB" />
+            <rect width="36" height="9" y="27" fill="#E11D48" />
+          </svg>
+          <svg class="flag" viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="18" fill="#FFFFFF" />
+            <rect width="36" height="18" y="18" fill="#E11D48" />
+            <rect width="16" height="18" fill="#1D4ED8" />
+            <circle cx="8" cy="9" r="3.2" fill="#FFFFFF" />
+          </svg>
+          <svg class="flag" viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="12" height="36" fill="#E11D48" />
+            <rect width="12" height="36" x="12" fill="#FFFFFF" />
+            <rect width="12" height="36" x="24" fill="#E11D48" />
+            <circle cx="18" cy="18" r="3.2" fill="#F59E0B" />
+          </svg>
+        </div>
+        <div class="url"><i></i>ruta-viva.apps.gestaobem.com</div>
+      </div>
+    </div>
+
+    <div class="phone">
+      <img src="og-phone.png" alt="" />
+    </div>
+
+    <div class="bubble bubble-ar">
+      <svg class="flag" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="12" fill="#38BDF8" />
+        <rect width="36" height="12" y="12" fill="#FFFFFF" />
+        <rect width="36" height="12" y="24" fill="#38BDF8" />
+        <circle cx="18" cy="18" r="4" fill="#F59E0B" />
+      </svg>
+      <span>
+        <span class="label">Argentina</span>
+        <span class="slang">¡Che, cómo andás!</span>
+      </span>
+    </div>
+
+    <div class="bubble bubble-mx">
+      <svg class="flag" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="12" height="36" fill="#10B981" />
+        <rect width="12" height="36" x="12" fill="#FFFFFF" />
+        <rect width="12" height="36" x="24" fill="#E11D48" />
+        <circle cx="18" cy="18" r="3.6" fill="#B45309" />
+      </svg>
+      <span>
+        <span class="label">México</span>
+        <span class="slang">¡Qué onda!</span>
+      </span>
+    </div>
+
+    <div class="bubble bubble-cl">
+      <svg class="flag" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="18" fill="#FFFFFF" />
+        <rect width="36" height="18" y="18" fill="#E11D48" />
+        <rect width="16" height="18" fill="#1D4ED8" />
+        <circle cx="8" cy="9" r="3.2" fill="#FFFFFF" />
+      </svg>
+      <span>
+        <span class="label">Chile</span>
+        <span class="slang">¡Hola po!</span>
+      </span>
+    </div>
+
+    <div class="bubble bubble-pe">
+      <svg class="flag" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="12" height="36" fill="#E11D48" />
+        <rect width="12" height="36" x="12" fill="#FFFFFF" />
+        <rect width="12" height="36" x="24" fill="#E11D48" />
+        <circle cx="18" cy="18" r="3.2" fill="#F59E0B" />
+      </svg>
+      <span>
+        <span class="label">Peru</span>
+        <span class="slang">¡Hola, pata!</span>
+      </span>
+    </div>
+  </body>
+</html>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from 'react'
 import {
   ArrowRight,
   Award,
@@ -10,7 +10,7 @@ import {
   MessageCircle,
   Target,
   Volume2,
-} from "lucide-react";
+} from 'lucide-react'
 import type {
   AppView,
   CountryId,
@@ -18,48 +18,48 @@ import type {
   RegionalExpression,
   SavedPhrase,
   StudyLevel,
-} from "../types";
-import { getCountryPrep } from "../data/countries";
-import { getExercisesByCountry } from "../data/exercises";
-import type { ComparatorCategory } from "../data/slangComparator";
-import { computeLevel, countCompletedForCountry } from "../utils/learning";
-import type { CountryPassportEntry, PassportSummary } from "../utils/passport";
-import { speakSpanish } from "../utils/speech";
-import { getCountryTheme } from "../utils/themes";
-import { CountryFlag } from "./CountryFlag";
-import { CountryImage } from "./CountryImage";
-import { PassportSection } from "./PassportSection";
-import { SlangComparatorSection } from "./SlangComparatorSection";
+} from '../types'
+import { getCountryPrep } from '../data/countries'
+import { getExercisesByCountry } from '../data/exercises'
+import type { ComparatorCategory } from '../data/slangComparator'
+import { computeLevel, countCompletedForCountry } from '../utils/learning'
+import type { CountryPassportEntry, PassportSummary } from '../utils/passport'
+import { speakSpanish } from '../utils/speech'
+import { getCountryTheme } from '../utils/themes'
+import { CountryFlag } from './CountryFlag'
+import { CountryImage } from './CountryImage'
+import { PassportSection } from './PassportSection'
+import { SlangComparatorSection } from './SlangComparatorSection'
 
 interface CountriesViewProps {
-  countries: CountryProfile[];
-  selectedCountry: CountryProfile;
-  level: StudyLevel;
-  streakDays: number;
-  totalXp: number;
-  completedIds: string[];
-  savedPhrases: SavedPhrase[];
-  passportEntries: CountryPassportEntry[];
-  passportSummary: PassportSummary;
-  onSelectCountry: (id: CountryId) => void;
-  onChangeLevel: (level: StudyLevel) => void;
-  onNavigate: (view: AppView) => void;
-  onStartQuickQuiz: () => void;
-  onStartMixedQuiz: (topic?: ComparatorCategory) => void;
-  onToggleSavePhrase: (phrase: Omit<SavedPhrase, "mastered" | "savedAt">) => void;
-  onAskTutorAbout: (question: string) => void;
+  countries: CountryProfile[]
+  selectedCountry: CountryProfile
+  level: StudyLevel
+  streakDays: number
+  totalXp: number
+  completedIds: string[]
+  savedPhrases: SavedPhrase[]
+  passportEntries: CountryPassportEntry[]
+  passportSummary: PassportSummary
+  onSelectCountry: (id: CountryId) => void
+  onChangeLevel: (level: StudyLevel) => void
+  onNavigate: (view: AppView) => void
+  onStartQuickQuiz: () => void
+  onStartMixedQuiz: (topic?: ComparatorCategory) => void
+  onToggleSavePhrase: (phrase: Omit<SavedPhrase, 'mastered' | 'savedAt'>) => void
+  onAskTutorAbout: (question: string) => void
 }
 
-const LEVELS: StudyLevel[] = ["Iniciante", "Intermediário", "Avançado"];
+const LEVELS: StudyLevel[] = ['Iniciante', 'Intermediário', 'Avançado']
 
 const EXPRESSION_CARD_ACCENTS = [
-  "border-[#BAE6FD] bg-[#F0F9FF]/75",
-  "border-[#FECDD3] bg-[#FFF1F2]/75",
-  "border-[#FDE68A] bg-[#FFFBEB]/80",
-  "border-[#A7F3D0] bg-[#ECFDF5]/75",
-  "border-[#E9D5FF] bg-[#FAF5FF]/80",
-  "border-[#FED7AA] bg-[#FFF7ED]/80",
-];
+  'border-[#BAE6FD] bg-[#F0F9FF]/75',
+  'border-[#FECDD3] bg-[#FFF1F2]/75',
+  'border-[#FDE68A] bg-[#FFFBEB]/80',
+  'border-[#A7F3D0] bg-[#ECFDF5]/75',
+  'border-[#E9D5FF] bg-[#FAF5FF]/80',
+  'border-[#FED7AA] bg-[#FFF7ED]/80',
+]
 
 export function CountriesView({
   countries,
@@ -79,24 +79,24 @@ export function CountriesView({
   onToggleSavePhrase,
   onAskTutorAbout,
 }: CountriesViewProps) {
-  const [expressionFilter, setExpressionFilter] = useState<string>("Todas");
-  const levelInfo = computeLevel(totalXp);
-  const prep = getCountryPrep(selectedCountry.id);
-  const theme = getCountryTheme(selectedCountry.id);
-  const activeExercises = getExercisesByCountry(selectedCountry.id);
-  const doneTodayForActive = countCompletedForCountry(completedIds, activeExercises);
+  const [expressionFilter, setExpressionFilter] = useState<string>('Todas')
+  const levelInfo = computeLevel(totalXp)
+  const prep = getCountryPrep(selectedCountry.id)
+  const theme = getCountryTheme(selectedCountry.id)
+  const activeExercises = getExercisesByCountry(selectedCountry.id)
+  const doneTodayForActive = countCompletedForCountry(completedIds, activeExercises)
 
   const categories = [
-    "Todas",
+    'Todas',
     ...Array.from(new Set(selectedCountry.expressions.map((e) => e.category))),
-  ];
+  ]
 
   const filteredExpressions =
-    expressionFilter === "Todas"
+    expressionFilter === 'Todas'
       ? selectedCountry.expressions
-      : selectedCountry.expressions.filter((e) => e.category === expressionFilter);
+      : selectedCountry.expressions.filter((e) => e.category === expressionFilter)
 
-  const isSaved = (id: string) => savedPhrases.some((p) => p.id === id);
+  const isSaved = (id: string) => savedPhrases.some((p) => p.id === id)
 
   const handleSaveExpression = (exp: RegionalExpression) => {
     onToggleSavePhrase({
@@ -106,8 +106,8 @@ export function CountriesView({
       meaningPt: exp.meaningPt,
       exampleEs: exp.exampleEs,
       source: exp.category,
-    });
-  };
+    })
+  }
 
   return (
     <div className="space-y-12 pb-16">
@@ -127,8 +127,7 @@ export function CountriesView({
             </div>
 
             <h1 className="mt-4 font-display text-[clamp(2.25rem,4.2vw,3.5rem)] font-bold leading-[1.06] tracking-tight text-[#1E293B]">
-              Espanhol vivo{" "}
-              <span className={theme.textAccent}>{prep.de}</span>
+              Espanhol vivo <span className={theme.textAccent}>{prep.de}</span>
             </h1>
 
             <p className="mt-3 max-w-xl text-base font-medium leading-relaxed text-[#334155]">
@@ -163,7 +162,7 @@ export function CountriesView({
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={() => onNavigate("exercicios")}
+                onClick={() => onNavigate('exercicios')}
                 className={`inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold text-white whitespace-nowrap transition-all hover:brightness-105 active:translate-y-[2px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 ${theme.buttonBg} ${theme.buttonShadow}`}
               >
                 <span>Exercícios de hoje</span>
@@ -171,7 +170,7 @@ export function CountriesView({
               </button>
               <button
                 type="button"
-                onClick={() => onNavigate("conversacao")}
+                onClick={() => onNavigate('conversacao')}
                 className="inline-flex items-center gap-2 rounded-2xl border-2 border-white bg-white px-5 py-3 text-sm font-bold text-[#1E293B] whitespace-nowrap shadow-[0_3px_0_0_#E2E8F0] transition-all hover:bg-[#FFF9F2] active:translate-y-[2px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7]"
               >
                 <MessageCircle className={`h-4 w-4 ${theme.textAccent}`} aria-hidden="true" />
@@ -195,7 +194,7 @@ export function CountriesView({
                     className={`rounded-xl px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] ${
                       level === lvl
                         ? `${theme.buttonBg} text-white`
-                        : "text-[#475569] hover:text-[#1E293B]"
+                        : 'text-[#475569] hover:text-[#1E293B]'
                     }`}
                   >
                     {lvl}
@@ -227,7 +226,10 @@ export function CountriesView({
       </section>
 
       {/* Joyful Pastel 4-Tile Progress Strip */}
-      <section aria-label="Resumo do seu progresso" className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <section
+        aria-label="Resumo do seu progresso"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-4"
+      >
         <div className="rounded-2xl border-2 border-[#FDE68A] bg-[#FFFBEB] p-5 flex items-start gap-3.5 shadow-[0_4px_14px_-8px_rgba(217,119,6,0.25)]">
           <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#FDE68A] text-[#B45309]">
             <Flame className="h-5 w-5" aria-hidden="true" />
@@ -235,10 +237,10 @@ export function CountriesView({
           <div className="min-w-0">
             <p className="text-xs font-bold text-[#92400E]">Sequência diária</p>
             <p className="mt-0.5 font-display text-2xl font-bold text-[#1E293B] tabular-nums">
-              {streakDays} {streakDays === 1 ? "dia" : "dias"}
+              {streakDays} {streakDays === 1 ? 'dia' : 'dias'}
             </p>
             <p className="text-xs font-semibold text-[#B45309]">
-              {streakDays > 0 ? "Ritmo ótimo!" : "Comece hoje"}
+              {streakDays > 0 ? 'Ritmo ótimo!' : 'Comece hoje'}
             </p>
           </div>
         </div>
@@ -281,7 +283,7 @@ export function CountriesView({
               {savedPhrases.length}
             </p>
             <p className="text-xs font-semibold text-[#047857]">
-              {savedPhrases.length === 1 ? "Expressão salva" : "Expressões salvas"}
+              {savedPhrases.length === 1 ? 'Expressão salva' : 'Expressões salvas'}
             </p>
           </div>
         </div>
@@ -308,19 +310,17 @@ export function CountriesView({
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {countries.map((country) => {
-            const cTheme = getCountryTheme(country.id);
-            const isSelected = country.id === selectedCountry.id;
-            const cExercises = getExercisesByCountry(country.id);
-            const cDone = countCompletedForCountry(completedIds, cExercises);
-            const cPct = cExercises.length > 0 ? Math.round((cDone / cExercises.length) * 100) : 0;
+            const cTheme = getCountryTheme(country.id)
+            const isSelected = country.id === selectedCountry.id
+            const cExercises = getExercisesByCountry(country.id)
+            const cDone = countCompletedForCountry(completedIds, cExercises)
+            const cPct = cExercises.length > 0 ? Math.round((cDone / cExercises.length) * 100) : 0
 
             return (
               <article
                 key={country.id}
                 className={`group flex flex-col overflow-hidden rounded-[24px] border-2 bg-white transition-all duration-200 hover:-translate-y-1 shadow-[0_8px_24px_-14px_rgba(30,41,59,0.22)] ${
-                  isSelected
-                    ? cTheme.ringActive
-                    : "border-[#F1E4D8] hover:border-[#CBD5E1]"
+                  isSelected ? cTheme.ringActive : 'border-[#F1E4D8] hover:border-[#CBD5E1]'
                 }`}
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F1F5F9]">
@@ -370,8 +370,8 @@ export function CountriesView({
                     <button
                       type="button"
                       onClick={() => {
-                        onSelectCountry(country.id);
-                        setExpressionFilter("Todas");
+                        onSelectCountry(country.id)
+                        setExpressionFilter('Todas')
                       }}
                       aria-pressed={isSelected}
                       className={`inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold whitespace-nowrap shrink-0 transition-all active:translate-y-[1px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 ${
@@ -381,12 +381,12 @@ export function CountriesView({
                       }`}
                     >
                       {isSelected && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
-                      <span>{isSelected ? "Selecionado" : "Explorar"}</span>
+                      <span>{isSelected ? 'Selecionado' : 'Explorar'}</span>
                     </button>
                   </div>
                 </div>
               </article>
-            );
+            )
           })}
         </div>
       </section>
@@ -429,7 +429,7 @@ export function CountriesView({
                   className={`rounded-xl px-3.5 py-1.5 text-xs font-bold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] ${
                     expressionFilter === cat
                       ? `${theme.buttonBg} text-white`
-                      : "text-[#475569] hover:bg-[#FFF3E6] hover:text-[#1E293B]"
+                      : 'text-[#475569] hover:bg-[#FFF3E6] hover:text-[#1E293B]'
                   }`}
                 >
                   {cat}
@@ -441,8 +441,8 @@ export function CountriesView({
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {filteredExpressions.map((exp, idx) => {
-            const saved = isSaved(exp.id);
-            const cardTint = EXPRESSION_CARD_ACCENTS[idx % EXPRESSION_CARD_ACCENTS.length];
+            const saved = isSaved(exp.id)
+            const cardTint = EXPRESSION_CARD_ACCENTS[idx % EXPRESSION_CARD_ACCENTS.length]
             return (
               <article
                 key={exp.id}
@@ -484,7 +484,7 @@ export function CountriesView({
                         className={`inline-flex h-9 w-9 items-center justify-center rounded-xl shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] ${
                           saved
                             ? `${theme.buttonBg} text-white`
-                            : "bg-white text-[#475569] hover:text-[#E11D48]"
+                            : 'bg-white text-[#475569] hover:text-[#E11D48]'
                         }`}
                       >
                         {saved ? (
@@ -496,12 +496,8 @@ export function CountriesView({
                     </div>
                   </div>
 
-                  <p className={`mt-2 text-sm font-bold ${theme.textAccent}`}>
-                    {exp.meaningPt}
-                  </p>
-                  <p className="mt-2 text-sm font-semibold text-[#1E293B]">
-                    “{exp.exampleEs}”
-                  </p>
+                  <p className={`mt-2 text-sm font-bold ${theme.textAccent}`}>{exp.meaningPt}</p>
+                  <p className="mt-2 text-sm font-semibold text-[#1E293B]">“{exp.exampleEs}”</p>
                   <p className="mt-1 text-xs font-medium text-[#475569]">{exp.examplePt}</p>
                 </div>
 
@@ -513,7 +509,7 @@ export function CountriesView({
                     type="button"
                     onClick={() =>
                       onAskTutorAbout(
-                        `Me explique melhor como usar "${exp.term}" ${prep.em} e compare com outros países.`
+                        `Me explique melhor como usar "${exp.term}" ${prep.em} e compare com outros países.`,
                       )
                     }
                     className={`rounded-lg bg-white px-2.5 py-1 text-xs font-bold whitespace-nowrap shrink-0 shadow-xs transition-colors hover:brightness-95 ${theme.textAccent}`}
@@ -522,7 +518,7 @@ export function CountriesView({
                   </button>
                 </div>
               </article>
-            );
+            )
           })}
         </div>
       </section>
@@ -546,16 +542,12 @@ export function CountriesView({
                 className="rounded-2xl border border-[#FFEDD5] bg-white p-4 space-y-1.5 shadow-xs"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-display text-lg font-bold text-[#1E293B]">
-                    {ff.spanish}
-                  </h3>
+                  <h3 className="font-display text-lg font-bold text-[#1E293B]">{ff.spanish}</h3>
                   <span className="text-xs font-bold text-[#B45309]">
                     Parece: {ff.soundsLikePt}
                   </span>
                 </div>
-                <p className="text-sm font-bold text-[#EA580C]">
-                  Significa: {ff.realMeaningPt}
-                </p>
+                <p className="text-sm font-bold text-[#EA580C]">Significa: {ff.realMeaningPt}</p>
                 <p className="text-sm font-medium text-[#334155]">“{ff.exampleEs}”</p>
                 <p className="text-xs font-medium text-[#64748B]">{ff.tipPt}</p>
               </div>
@@ -563,14 +555,14 @@ export function CountriesView({
           </div>
         </div>
 
-        <div className={`rounded-[24px] border-2 p-6 space-y-4 ${theme.softBorder} ${theme.softBg}/65`}>
+        <div
+          className={`rounded-[24px] border-2 p-6 space-y-4 ${theme.softBorder} ${theme.softBg}/65`}
+        >
           <div>
             <h2 className={`font-display text-2xl font-bold ${theme.textAccent}`}>
               Dicas culturais e sotaque
             </h2>
-            <p className="mt-1 text-sm font-medium text-[#334155]">
-              {selectedCountry.description}
-            </p>
+            <p className="mt-1 text-sm font-medium text-[#334155]">{selectedCountry.description}</p>
           </div>
 
           <ul className="space-y-3">
@@ -606,11 +598,11 @@ export function CountriesView({
         summary={passportSummary}
         selectedCountryId={selectedCountry.id}
         onSelectCountry={(id) => {
-          onSelectCountry(id);
-          setExpressionFilter("Todas");
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          onSelectCountry(id)
+          setExpressionFilter('Todas')
+          window.scrollTo({ top: 0, behavior: 'smooth' })
         }}
       />
     </div>
-  );
+  )
 }

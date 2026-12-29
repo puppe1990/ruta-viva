@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
-import { COUNTRIES, getCountryById } from "./data/countries";
-import { getExercisesByCountry } from "./data/exercises";
+import { useEffect, useMemo, useState } from 'react'
+import { COUNTRIES, getCountryById } from './data/countries'
+import { getExercisesByCountry } from './data/exercises'
 import type {
   AppView,
   CountryId,
@@ -10,7 +10,7 @@ import type {
   SavedPhrase,
   StudyLevel,
   TutorMessage,
-} from "./types";
+} from './types'
 import {
   createInitialLearningState,
   getTodayKey,
@@ -18,132 +18,127 @@ import {
   hydrateLearningState,
   recordExerciseCompletion,
   toggleSavedPhrase,
-} from "./utils/learning";
-import { computePassportEntries, summarizePassport } from "./utils/passport";
-import type {
-  QuizBestScore,
-  QuizChallengeMode,
-  QuizSummary,
-  QuizTopic,
-} from "./utils/quiz";
-import { TopBar } from "./components/TopBar";
-import { CountriesView } from "./components/CountriesView";
-import { ExercisesView } from "./components/ExercisesView";
-import { NativeChatView } from "./components/NativeChatView";
-import { TutorPanel } from "./components/TutorPanel";
-import { NotebookView } from "./components/NotebookView";
+} from './utils/learning'
+import { computePassportEntries, summarizePassport } from './utils/passport'
+import type { QuizBestScore, QuizChallengeMode, QuizSummary, QuizTopic } from './utils/quiz'
+import { TopBar } from './components/TopBar'
+import { CountriesView } from './components/CountriesView'
+import { ExercisesView } from './components/ExercisesView'
+import { NativeChatView } from './components/NativeChatView'
+import { TutorPanel } from './components/TutorPanel'
+import { NotebookView } from './components/NotebookView'
 
-const STORAGE_STATE_KEY = "ruta-viva-state-v1";
-const STORAGE_NATIVE_KEY = "ruta-viva-native-v1";
-const STORAGE_TUTOR_KEY = "ruta-viva-tutor-v1";
-const STORAGE_AI_EX_KEY = "ruta-viva-ai-exercises-v1";
-const STORAGE_QUIZ_BEST_KEY = "ruta-viva-quiz-best-v1";
+const STORAGE_STATE_KEY = 'ruta-viva-state-v1'
+const STORAGE_NATIVE_KEY = 'ruta-viva-native-v1'
+const STORAGE_TUTOR_KEY = 'ruta-viva-tutor-v1'
+const STORAGE_AI_EX_KEY = 'ruta-viva-ai-exercises-v1'
+const STORAGE_QUIZ_BEST_KEY = 'ruta-viva-quiz-best-v1'
 
 function loadJson<T>(key: string, fallback: T): T {
   try {
-    const raw = localStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
+    const raw = localStorage.getItem(key)
+    if (!raw) return fallback
+    return JSON.parse(raw) as T
   } catch {
-    return fallback;
+    return fallback
   }
 }
 
 export default function App() {
-  const [activeView, setActiveView] = useState<AppView>("paises");
-  const [exerciseMode, setExerciseMode] = useState<"daily" | "quiz">("daily");
-  const [quizScope, setQuizScope] = useState<"country" | "mixed">("country");
-  const [quizTopic, setQuizTopic] = useState<QuizTopic>("Todas");
-  const [quizChallengeMode, setQuizChallengeMode] = useState<QuizChallengeMode>("classic");
-  const [tutorDrawerOpen, setTutorDrawerOpen] = useState(false);
-  const [pendingTutorQuestion, setPendingTutorQuestion] = useState<string | null>(null);
+  const [activeView, setActiveView] = useState<AppView>('paises')
+  const [exerciseMode, setExerciseMode] = useState<'daily' | 'quiz'>('daily')
+  const [quizScope, setQuizScope] = useState<'country' | 'mixed'>('country')
+  const [quizTopic, setQuizTopic] = useState<QuizTopic>('Todas')
+  const [quizChallengeMode, setQuizChallengeMode] = useState<QuizChallengeMode>('classic')
+  const [tutorDrawerOpen, setTutorDrawerOpen] = useState(false)
+  const [pendingTutorQuestion, setPendingTutorQuestion] = useState<string | null>(null)
 
   const [state, setState] = useState<LearningState>(() => {
     try {
-      const raw = localStorage.getItem(STORAGE_STATE_KEY);
-      if (!raw) return createInitialLearningState();
-      return hydrateLearningState(JSON.parse(raw));
+      const raw = localStorage.getItem(STORAGE_STATE_KEY)
+      if (!raw) return createInitialLearningState()
+      return hydrateLearningState(JSON.parse(raw))
     } catch {
-      return createInitialLearningState();
+      return createInitialLearningState()
     }
-  });
+  })
 
   const [nativeConversations, setNativeConversations] = useState<
     Record<string, NativeChatMessage[]>
-  >(() => loadJson<Record<string, NativeChatMessage[]>>(STORAGE_NATIVE_KEY, {}));
+  >(() => loadJson<Record<string, NativeChatMessage[]>>(STORAGE_NATIVE_KEY, {}))
 
   const [tutorMessages, setTutorMessages] = useState<TutorMessage[]>(() =>
-    loadJson<TutorMessage[]>(STORAGE_TUTOR_KEY, [])
-  );
+    loadJson<TutorMessage[]>(STORAGE_TUTOR_KEY, []),
+  )
 
-  const [aiExercisesByCountry, setAiExercisesByCountry] = useState<
-    Record<string, ExerciseItem[]>
-  >(() => loadJson<Record<string, ExerciseItem[]>>(STORAGE_AI_EX_KEY, {}));
+  const [aiExercisesByCountry, setAiExercisesByCountry] = useState<Record<string, ExerciseItem[]>>(
+    () => loadJson<Record<string, ExerciseItem[]>>(STORAGE_AI_EX_KEY, {}),
+  )
 
   const [bestQuizScores, setBestQuizScores] = useState<Record<string, QuizBestScore>>(() =>
-    loadJson<Record<string, QuizBestScore>>(STORAGE_QUIZ_BEST_KEY, {})
-  );
+    loadJson<Record<string, QuizBestScore>>(STORAGE_QUIZ_BEST_KEY, {}),
+  )
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(state))
     } catch {
       // Ignore storage quota errors
     }
-  }, [state]);
+  }, [state])
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_NATIVE_KEY, JSON.stringify(nativeConversations));
+      localStorage.setItem(STORAGE_NATIVE_KEY, JSON.stringify(nativeConversations))
     } catch {
       // Ignore storage quota errors
     }
-  }, [nativeConversations]);
+  }, [nativeConversations])
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_TUTOR_KEY, JSON.stringify(tutorMessages));
+      localStorage.setItem(STORAGE_TUTOR_KEY, JSON.stringify(tutorMessages))
     } catch {
       // Ignore storage quota errors
     }
-  }, [tutorMessages]);
+  }, [tutorMessages])
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_AI_EX_KEY, JSON.stringify(aiExercisesByCountry));
+      localStorage.setItem(STORAGE_AI_EX_KEY, JSON.stringify(aiExercisesByCountry))
     } catch {
       // Ignore storage quota errors
     }
-  }, [aiExercisesByCountry]);
+  }, [aiExercisesByCountry])
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_QUIZ_BEST_KEY, JSON.stringify(bestQuizScores));
+      localStorage.setItem(STORAGE_QUIZ_BEST_KEY, JSON.stringify(bestQuizScores))
     } catch {
       // Ignore storage quota errors
     }
-  }, [bestQuizScores]);
+  }, [bestQuizScores])
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && tutorDrawerOpen) {
-        setTutorDrawerOpen(false);
+      if (e.key === 'Escape' && tutorDrawerOpen) {
+        setTutorDrawerOpen(false)
       }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [tutorDrawerOpen]);
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [tutorDrawerOpen])
 
   const selectedCountry = useMemo(
     () => getCountryById(state.selectedCountryId),
-    [state.selectedCountryId]
-  );
+    [state.selectedCountryId],
+  )
 
   const activeExercises = useMemo(() => {
-    const base = getExercisesByCountry(selectedCountry.id);
-    const extras = aiExercisesByCountry[selectedCountry.id] ?? [];
-    return [...base, ...extras];
-  }, [selectedCountry.id, aiExercisesByCountry]);
+    const base = getExercisesByCountry(selectedCountry.id)
+    const extras = aiExercisesByCountry[selectedCountry.id] ?? []
+    return [...base, ...extras]
+  }, [selectedCountry.id, aiExercisesByCountry])
 
   const exercisesByCountry = useMemo(
     () =>
@@ -151,10 +146,10 @@ export default function App() {
         COUNTRIES.map((c) => [
           c.id,
           [...getExercisesByCountry(c.id), ...(aiExercisesByCountry[c.id] ?? [])],
-        ])
+        ]),
       ),
-    [aiExercisesByCountry]
-  );
+    [aiExercisesByCountry],
+  )
 
   const passportEntries = useMemo(
     () =>
@@ -166,33 +161,36 @@ export default function App() {
         savedPhrases: state.savedPhrases,
         nativeConversations,
       }),
-    [exercisesByCountry, state.daily.completedIds, bestQuizScores, state.savedPhrases, nativeConversations]
-  );
+    [
+      exercisesByCountry,
+      state.daily.completedIds,
+      bestQuizScores,
+      state.savedPhrases,
+      nativeConversations,
+    ],
+  )
 
-  const passportSummary = useMemo(
-    () => summarizePassport(passportEntries),
-    [passportEntries]
-  );
+  const passportSummary = useMemo(() => summarizePassport(passportEntries), [passportEntries])
 
   const handleSelectCountry = (id: CountryId) => {
-    setState((prev) => ({ ...prev, selectedCountryId: id }));
-  };
+    setState((prev) => ({ ...prev, selectedCountryId: id }))
+  }
 
   const handleChangeLevel = (level: StudyLevel) => {
-    setState((prev) => ({ ...prev, level }));
-  };
+    setState((prev) => ({ ...prev, level }))
+  }
 
   const handleCompleteExercise = (exerciseId: string, xp: number) => {
-    setState((prev) => recordExerciseCompletion(prev, exerciseId, xp));
-  };
+    setState((prev) => recordExerciseCompletion(prev, exerciseId, xp))
+  }
 
   const handleRecordQuizResult = (
     summary: QuizSummary,
     durationSeconds: number,
     isRecord: boolean,
-    scope: "country" | "mixed"
+    scope: 'country' | 'mixed',
   ) => {
-    const scoreKey = scope === "mixed" ? "mixed" : selectedCountry.id;
+    const scoreKey = scope === 'mixed' ? 'mixed' : selectedCountry.id
     if (isRecord) {
       setBestQuizScores((prev) => ({
         ...prev,
@@ -203,91 +201,91 @@ export default function App() {
           accuracy: summary.accuracy,
           durationSeconds,
         },
-      }));
+      }))
     }
     if (summary.xpEarned > 0) {
-      const todayKey = getTodayKey();
-      const yesterdayKey = getYesterdayKey();
+      const todayKey = getTodayKey()
+      const yesterdayKey = getYesterdayKey()
       setState((prev) => {
         const nextStreak =
           prev.lastActiveDate === todayKey
             ? Math.max(1, prev.streakDays)
             : prev.lastActiveDate === yesterdayKey
               ? prev.streakDays + 1
-              : 1;
+              : 1
         return {
           ...prev,
           streakDays: nextStreak,
           lastActiveDate: todayKey,
           totalXp: prev.totalXp + summary.xpEarned,
-        };
-      });
+        }
+      })
     }
-  };
+  }
 
   const handleStartQuickQuiz = () => {
-    setQuizScope("country");
-    setQuizTopic("Todas");
-    setExerciseMode("quiz");
-    setActiveView("exercicios");
-  };
+    setQuizScope('country')
+    setQuizTopic('Todas')
+    setExerciseMode('quiz')
+    setActiveView('exercicios')
+  }
 
   const handleStartMixedQuiz = (topic?: QuizTopic) => {
-    setQuizScope("mixed");
-    setQuizTopic(topic ?? "Todas");
-    setExerciseMode("quiz");
-    setActiveView("exercicios");
-  };
+    setQuizScope('mixed')
+    setQuizTopic(topic ?? 'Todas')
+    setExerciseMode('quiz')
+    setActiveView('exercicios')
+  }
 
   const handleAddGeneratedExercises = (items: ExerciseItem[]) => {
     setAiExercisesByCountry((prev) => ({
       ...prev,
       [selectedCountry.id]: [...(prev[selectedCountry.id] ?? []), ...items],
-    }));
-  };
+    }))
+  }
 
-  const handleToggleSavePhrase = (phrase: Omit<SavedPhrase, "mastered" | "savedAt">) => {
+  const handleToggleSavePhrase = (phrase: Omit<SavedPhrase, 'mastered' | 'savedAt'>) => {
     setState((prev) => ({
       ...prev,
       savedPhrases: toggleSavedPhrase(prev.savedPhrases, phrase),
-    }));
-  };
+    }))
+  }
 
   const handleToggleMastered = (id: string) => {
     setState((prev) => ({
       ...prev,
       savedPhrases: prev.savedPhrases.map((p) =>
-        p.id === id ? { ...p, mastered: !p.mastered } : p
+        p.id === id ? { ...p, mastered: !p.mastered } : p,
       ),
-    }));
-  };
+    }))
+  }
 
   const handleRemovePhrase = (id: string) => {
     setState((prev) => ({
       ...prev,
       savedPhrases: prev.savedPhrases.filter((p) => p.id !== id),
-    }));
-  };
+    }))
+  }
 
   const handleAskTutorAbout = (question: string) => {
-    setPendingTutorQuestion(question);
-    setTutorDrawerOpen(true);
-  };
+    setPendingTutorQuestion(question)
+    setTutorDrawerOpen(true)
+  }
 
   const handleUpdateConversation = (personaId: string, messages: NativeChatMessage[]) => {
     setNativeConversations((prev) => ({
       ...prev,
       [personaId]: messages,
-    }));
-  };
+    }))
+  }
 
   const viewLabels: Record<AppView, string> = {
-    paises: "Explorando países e expressões",
+    paises: 'Explorando países e expressões',
     exercicios: `Praticando exercícios de ${selectedCountry.name}`,
     conversacao: `Conversando com nativo de ${selectedCountry.name}`,
-    tutor: "Estudando no chat do tutor",
-    caderno: "Revisando caderno de expressões",
-  };
+    tutor: 'Estudando no chat do tutor',
+    caderno: 'Revisando caderno de expressões',
+  }
 
   return (
     <div className="flex min-h-screen flex-col text-[#1E293B]">
@@ -299,7 +297,7 @@ export default function App() {
       />
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 sm:px-6 lg:px-8 pt-6">
-        {activeView === "paises" && (
+        {activeView === 'paises' && (
           <CountriesView
             countries={COUNTRIES}
             selectedCountry={selectedCountry}
@@ -320,7 +318,7 @@ export default function App() {
           />
         )}
 
-        {activeView === "exercicios" && (
+        {activeView === 'exercicios' && (
           <ExercisesView
             countries={COUNTRIES}
             selectedCountry={selectedCountry}
@@ -347,7 +345,7 @@ export default function App() {
           />
         )}
 
-        {activeView === "conversacao" && (
+        {activeView === 'conversacao' && (
           <NativeChatView
             countries={COUNTRIES}
             selectedCountry={selectedCountry}
@@ -361,7 +359,7 @@ export default function App() {
           />
         )}
 
-        {activeView === "tutor" && (
+        {activeView === 'tutor' && (
           <TutorPanel
             selectedCountry={selectedCountry}
             level={state.level}
@@ -372,7 +370,7 @@ export default function App() {
           />
         )}
 
-        {activeView === "caderno" && (
+        {activeView === 'caderno' && (
           <NotebookView
             countries={COUNTRIES}
             savedPhrases={state.savedPhrases}
@@ -386,9 +384,7 @@ export default function App() {
       <footer className="border-t border-[#F3E8DD] bg-[#FFFDF9]/90">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-xs font-semibold text-[#64748B] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p>
-            <span className="font-display text-sm font-bold text-[#1E293B]">
-              Ruta Viva
-            </span>
+            <span className="font-display text-sm font-bold text-[#1E293B]">Ruta Viva</span>
             <span aria-hidden="true" className="mx-2">
               ·
             </span>
@@ -428,5 +424,5 @@ export default function App() {
         </div>
       )}
     </div>
-  );
+  )
 }

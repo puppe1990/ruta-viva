@@ -1,15 +1,15 @@
-import { useState } from "react";
-import { MapPin } from "lucide-react";
+import { useState } from 'react'
+import { MapPin } from 'lucide-react'
 
 interface CountryImageProps {
-  src: string;
-  alt: string;
-  label: string;
-  className?: string;
+  src: string
+  alt: string
+  label: string
+  className?: string
 }
 
-export function CountryImage({ src, alt, label, className = "" }: CountryImageProps) {
-  const [failed, setFailed] = useState(false);
+export function CountryImage({ src, alt, label, className = '' }: CountryImageProps) {
+  const [failed, setFailed] = useState(false)
 
   if (failed) {
     return (
@@ -21,7 +21,7 @@ export function CountryImage({ src, alt, label, className = "" }: CountryImagePr
         <MapPin className="h-6 w-6" aria-hidden="true" />
         <span className="text-sm font-medium text-[#0F172A]">{label}</span>
       </div>
-    );
+    )
   }
 
   return (
@@ -32,5 +32,5 @@ export function CountryImage({ src, alt, label, className = "" }: CountryImagePr
       onError={() => setFailed(true)}
       className={`object-cover ${className}`}
     />
-  );
+  )
 }

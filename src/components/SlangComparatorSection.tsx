@@ -1,32 +1,32 @@
-import { useMemo, useState } from "react";
-import { Bookmark, BookmarkCheck, Search, Volume2 } from "lucide-react";
+import { useMemo, useState } from 'react'
+import { Bookmark, BookmarkCheck, Search, Volume2 } from 'lucide-react'
 import {
   filterComparatorEntries,
   SLANG_COMPARATOR,
   type ComparatorCategory,
-} from "../data/slangComparator";
-import type { CountryId, CountryProfile, SavedPhrase } from "../types";
-import { speakSpanish } from "../utils/speech";
-import { getCountryTheme } from "../utils/themes";
-import { CountryFlag } from "./CountryFlag";
+} from '../data/slangComparator'
+import type { CountryId, CountryProfile, SavedPhrase } from '../types'
+import { speakSpanish } from '../utils/speech'
+import { getCountryTheme } from '../utils/themes'
+import { CountryFlag } from './CountryFlag'
 
 interface SlangComparatorSectionProps {
-  countries: CountryProfile[];
-  selectedCountryId: CountryId;
-  savedPhrases: SavedPhrase[];
-  onToggleSavePhrase: (phrase: Omit<SavedPhrase, "mastered" | "savedAt">) => void;
-  onStartMixedQuiz: (topic?: ComparatorCategory) => void;
+  countries: CountryProfile[]
+  selectedCountryId: CountryId
+  savedPhrases: SavedPhrase[]
+  onToggleSavePhrase: (phrase: Omit<SavedPhrase, 'mastered' | 'savedAt'>) => void
+  onStartMixedQuiz: (topic?: ComparatorCategory) => void
 }
 
 const CATEGORIES: ComparatorCategory[] = [
-  "Todas",
-  "Flerte",
-  "Gíria",
-  "Cotidiano",
-  "Transporte",
-  "Comida",
-  "Saudação",
-];
+  'Todas',
+  'Flerte',
+  'Gíria',
+  'Cotidiano',
+  'Transporte',
+  'Comida',
+  'Saudação',
+]
 
 export function SlangComparatorSection({
   countries,
@@ -35,17 +35,18 @@ export function SlangComparatorSection({
   onToggleSavePhrase,
   onStartMixedQuiz,
 }: SlangComparatorSectionProps) {
-  const [category, setCategory] = useState<ComparatorCategory>("Todas");
-  const [search, setSearch] = useState("");
-  const [showAll, setShowAll] = useState(false);
+  const [category, setCategory] = useState<ComparatorCategory>('Todas')
+  const [search, setSearch] = useState('')
+  const [showAll, setShowAll] = useState(false)
 
   const filtered = useMemo(
     () => filterComparatorEntries(SLANG_COMPARATOR, category, search),
-    [category, search]
-  );
+    [category, search],
+  )
 
-  const visibleEntries = showAll || search.trim() || category !== "Todas" ? filtered : filtered.slice(0, 4);
-  const isSaved = (id: string) => savedPhrases.some((p) => p.id === id);
+  const visibleEntries =
+    showAll || search.trim() || category !== 'Todas' ? filtered : filtered.slice(0, 4)
+  const isSaved = (id: string) => savedPhrases.some((p) => p.id === id)
 
   return (
     <section
@@ -62,7 +63,8 @@ export function SlangComparatorSection({
             Comparador de gírias entre os 6 países
           </h2>
           <p className="mt-1 text-sm font-medium text-[#475569]">
-            Veja como a mesma ideia muda da Argentina ao México, ouça cada sotaque e salve as suas favoritas.
+            Veja como a mesma ideia muda da Argentina ao México, ouça cada sotaque e salve as suas
+            favoritas.
           </p>
         </div>
 
@@ -70,14 +72,12 @@ export function SlangComparatorSection({
           type="button"
           onClick={() => onStartMixedQuiz(category)}
           className={`inline-flex w-fit items-center gap-2 rounded-2xl px-5 py-2.5 text-xs font-bold text-white whitespace-nowrap transition-all active:translate-y-[1px] ${
-            category === "Flerte"
-              ? "bg-[#E11D48] shadow-[0_3px_0_0_#BE123C] hover:bg-[#F43F5E]"
-              : "bg-[#1E293B] shadow-[0_3px_0_0_#0F172A] hover:bg-[#334155]"
+            category === 'Flerte'
+              ? 'bg-[#E11D48] shadow-[0_3px_0_0_#BE123C] hover:bg-[#F43F5E]'
+              : 'bg-[#1E293B] shadow-[0_3px_0_0_#0F172A] hover:bg-[#334155]'
           }`}
         >
-          <span>
-            {category === "Todas" ? "Testar no quiz misto" : `Quiz só de ${category}`}
-          </span>
+          <span>{category === 'Todas' ? 'Testar no quiz misto' : `Quiz só de ${category}`}</span>
         </button>
       </div>
 
@@ -89,9 +89,9 @@ export function SlangComparatorSection({
           className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-[#F1E4D8] bg-white p-1.5 shadow-xs w-fit"
         >
           {CATEGORIES.map((cat) => {
-            const active = category === cat;
+            const active = category === cat
             const activeStyle =
-              cat === "Flerte" ? "bg-[#E11D48] text-white" : "bg-[#1E293B] text-white";
+              cat === 'Flerte' ? 'bg-[#E11D48] text-white' : 'bg-[#1E293B] text-white'
             return (
               <button
                 key={cat}
@@ -101,14 +101,14 @@ export function SlangComparatorSection({
                 className={`rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors ${
                   active
                     ? activeStyle
-                    : cat === "Flerte"
-                    ? "text-[#BE123C] hover:bg-[#FFF1F2]"
-                    : "text-[#475569] hover:bg-[#FFF3E6] hover:text-[#1E293B]"
+                    : cat === 'Flerte'
+                      ? 'text-[#BE123C] hover:bg-[#FFF1F2]'
+                      : 'text-[#475569] hover:bg-[#FFF3E6] hover:text-[#1E293B]'
                 }`}
               >
                 {cat}
               </button>
-            );
+            )
           })}
         </div>
 
@@ -160,11 +160,11 @@ export function SlangComparatorSection({
 
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                 {countries.map((country) => {
-                  const data = entry.terms[country.id];
-                  const cTheme = getCountryTheme(country.id);
-                  const isActive = country.id === selectedCountryId;
-                  const phraseId = `cmp-${entry.id}-${country.id}`;
-                  const saved = isSaved(phraseId);
+                  const data = entry.terms[country.id]
+                  const cTheme = getCountryTheme(country.id)
+                  const isActive = country.id === selectedCountryId
+                  const phraseId = `cmp-${entry.id}-${country.id}`
+                  const saved = isSaved(phraseId)
 
                   return (
                     <div
@@ -172,7 +172,7 @@ export function SlangComparatorSection({
                       className={`flex flex-col justify-between gap-2 rounded-2xl border-2 p-3.5 transition-colors ${
                         isActive
                           ? `${cTheme.ringActive} ${cTheme.softBg}/65`
-                          : "border-[#F1E4D8] bg-[#FFFDF9]"
+                          : 'border-[#F1E4D8] bg-[#FFFDF9]'
                       }`}
                     >
                       <div className="flex items-start justify-between gap-2">
@@ -181,7 +181,9 @@ export function SlangComparatorSection({
                             <CountryFlag countryId={country.id} size="sm" />
                             <span>{country.name}</span>
                           </div>
-                          <p className={`mt-1 font-display text-base font-bold ${cTheme.textAccent}`}>
+                          <p
+                            className={`mt-1 font-display text-base font-bold ${cTheme.textAccent}`}
+                          >
                             {data.term}
                           </p>
                         </div>
@@ -204,7 +206,7 @@ export function SlangComparatorSection({
                                 term: data.term,
                                 meaningPt: entry.conceptPt,
                                 exampleEs: data.exampleEs,
-                                source: "Comparador",
+                                source: 'Comparador',
                               })
                             }
                             aria-pressed={saved}
@@ -216,7 +218,7 @@ export function SlangComparatorSection({
                             className={`inline-flex h-7 w-7 items-center justify-center rounded-lg shadow-xs ${
                               saved
                                 ? `${cTheme.buttonBg} text-white`
-                                : "bg-white text-[#475569] hover:text-[#E11D48]"
+                                : 'bg-white text-[#475569] hover:text-[#E11D48]'
                             }`}
                           >
                             {saved ? (
@@ -241,7 +243,7 @@ export function SlangComparatorSection({
                         </button>
                       </div>
                     </div>
-                  );
+                  )
                 })}
               </div>
             </article>
@@ -249,19 +251,17 @@ export function SlangComparatorSection({
         </div>
       )}
 
-      {!search.trim() && category === "Todas" && filtered.length > 4 && (
+      {!search.trim() && category === 'Todas' && filtered.length > 4 && (
         <div className="flex justify-center pt-1">
           <button
             type="button"
             onClick={() => setShowAll((prev) => !prev)}
             className="rounded-2xl border-2 border-[#E2E8F0] bg-white px-5 py-2.5 text-xs font-bold text-[#1E293B] shadow-xs hover:bg-[#FFF9F2]"
           >
-            {showAll
-              ? "Mostrar menos conceitos"
-              : `Ver todos os ${filtered.length} conceitos`}
+            {showAll ? 'Mostrar menos conceitos' : `Ver todos os ${filtered.length} conceitos`}
           </button>
         </div>
       )}
     </section>
-  );
+  )
 }
