@@ -6,6 +6,7 @@ import {
   CheckCircle2,
   Clock,
   Flame,
+  Headphones,
   Play,
   RotateCcw,
   Trophy,
@@ -15,14 +16,15 @@ import {
 import { getCountryPrep } from "../data/countries";
 import type { CountryProfile, SavedPhrase } from "../types";
 import {
-  buildMixedSlangQuizQuestions,
-  buildSlangQuizQuestions,
+  buildThemedQuizQuestions,
   isNewBestScore,
   scoreQuizRound,
   type QuizAnswerRecord,
   type QuizBestScore,
+  type QuizChallengeMode,
   type QuizQuestion,
   type QuizSummary,
+  type QuizTopic,
 } from "../utils/quiz";
 import { speakSpanish } from "../utils/speech";
 import { getCountryTheme } from "../utils/themes";
@@ -32,7 +34,11 @@ interface QuickQuizPanelProps {
   countries: CountryProfile[];
   selectedCountry: CountryProfile;
   scope: "country" | "mixed";
+  topic: QuizTopic;
+  challengeMode: QuizChallengeMode;
   onChangeScope: (scope: "country" | "mixed") => void;
+  onChangeTopic: (topic: QuizTopic) => void;
+  onChangeChallengeMode: (mode: QuizChallengeMode) => void;
   bestScore?: QuizBestScore;
   bestMixedScore?: QuizBestScore;
   savedPhrases: SavedPhrase[];
@@ -48,6 +54,16 @@ interface QuickQuizPanelProps {
 
 const DURATIONS = [30, 45, 60] as const;
 
+const TOPICS: QuizTopic[] = [
+  "Todas",
+  "Flerte",
+  "Gíria",
+  "Cotidiano",
+  "Transporte",
+  "Comida",
+  "Saudação",
+];
+
 const OPTION_LETTERS_BG = [
   "bg-[#E0F2FE] text-[#0369A1]",
   "bg-[#FFE4E6] text-[#BE123C]",
@@ -61,7 +77,11 @@ export function QuickQuizPanel({
   countries,
   selectedCountry,
   scope,
+  topic,
+  challengeMode,
   onChangeScope,
+  onChangeTopic,
+  onChangeChallengeMode,
   bestScore,
   bestMixedScore,
   savedPhrases,
@@ -112,7 +132,7 @@ export function QuickQuizPanel({
     setTimeLeft(duration);
     return () => clearAdvanceTimer();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedCountry.id, scope]);
+  }, [selectedCountry.id, scope, topic, challengeMode]);
 
   const finishRound = (
     finalAnswers: QuizAnswerRecord[],
@@ -158,10 +178,14 @@ export function QuickQuizPanel({
     finishedRef.current = false;
     roundDurationRef.current = duration;
     timeLeftRef.current = duration;
-    const qs =
-      scope === "mixed"
-        ? buildMixedSlangQuizQuestions(countries, 6, Date.now())
-        : buildSlangQuizQuestions(selectedCountry, countries, 6, Date.now());
+    const qs = buildThemedQuizQuestions(
+      countries,
+      topic,
+      scope === "mixed" ? null : selectedCountry,
+      6,
+      Date.now(),
+      challengeMode
+    );
     setQuestions(qs);
     setIndex(0);
     setAnswers([]);
@@ -176,6 +200,14 @@ export function QuickQuizPanel({
   const currentQuestion = questions[index];
   const currentQuestionCountry =
     countries.find((c) => c.id === currentQuestion?.countryId) ?? selectedCountry;
+
+  // Auto-play audio when a listening question appears
+  useEffect(() => {
+    if (phase === "playing" && currentQuestion?.direction === "audio-to-meaning" && currentQuestion.audioText) {
+      speakSpanish(currentQuestion.audioText, currentQuestionCountry.speechLocale, 0.92);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, index, currentQuestion?.id]);
 
   const handleSelectAnswer = (option: string) => {
     if (phase !== "playing" || !currentQuestion || chosenOption !== null) return;
@@ -199,7 +231,7 @@ export function QuickQuizPanel({
         setIndex(nextIdx);
         setChosenOption(null);
       }
-    }, 750);
+    }, 800);
   };
 
   useEffect(() => {
@@ -224,7 +256,7 @@ export function QuickQuizPanel({
 
   if (phase === "ready") {
     return (
-      <section className="rounded-[28px] border-2 border-[#F1E4D8] bg-white p-6 sm:p-10 space-y-7 shadow-[0_12px_32px_-16px_rgba(30,41,59,0.18)]">
+      <section className="rounded-[28px] border-2 border-[#F1E4D8] bg-white p-6 sm:p-10 space-y-6 shadow-[0_12px_32px_-16px_rgba(30,41,59,0.18)]">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2 max-w-xl">
             <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold text-[#64748B]">
@@ -238,20 +270,24 @@ export function QuickQuizPanel({
                 <CountryFlag countryId={selectedCountry.id} size="md" />
               )}
               <span className={theme.textAccent}>
-                {scope === "mixed" ? "Desafio misto" : "Desafio cronometrado"}
+                {challengeMode === "listening" ? "Quiz de audição" : scope === "mixed" ? "Desafio misto" : "Desafio cronometrado"}
               </span>
               <span aria-hidden="true">·</span>
-              <span>6 perguntas</span>
+              <span>{topic === "Todas" ? "Todos os temas" : topic}</span>
             </div>
             <h2 className="font-display text-3xl font-bold text-[#1E293B]">
-              {scope === "mixed"
-                ? "Quiz misto dos 6 países"
-                : `Quiz rápido de gírias ${prep.de}`}
+              {topic !== "Todas"
+                ? `Quiz de ${topic}${scope === "mixed" ? " · 6 países" : ` ${prep.de}`}`
+                : scope === "mixed"
+                  ? "Quiz misto dos 6 países"
+                  : `Quiz rápido de gírias ${prep.de}`}
             </h2>
             <p className="text-sm font-medium leading-relaxed text-[#475569]">
-              {scope === "mixed"
-                ? "Uma pergunta de cada destino hispânico misturadas na mesma rodada. Use o mouse ou as teclas 1 a 4."
-                : `Teste sua memória com expressões locais e falsos cognatos de ${selectedCountry.featuredCity} antes que o tempo acabe. Use o mouse ou as teclas 1 a 4.`}
+              {challengeMode === "listening"
+                ? "Ouça a pronúncia em velocidade normal ou lenta e descubra o significado antes que o tempo acabe."
+                : scope === "mixed"
+                  ? "Expressões dos destinos hispânicos misturadas na mesma rodada. Use o mouse ou as teclas 1 a 4."
+                  : `Teste sua memória com expressões locais e falsos cognatos de ${selectedCountry.featuredCity} antes que o tempo acabe.`}
             </p>
           </div>
 
@@ -273,64 +309,126 @@ export function QuickQuizPanel({
           )}
         </div>
 
-        <div className="flex flex-col gap-4 border-y border-[#F3E8DD] py-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-sm font-bold text-[#334155]">Modo:</span>
-            <div
-              role="group"
-              aria-label="Selecionar escopo do quiz"
-              className="inline-flex flex-wrap items-center gap-1.5 rounded-2xl bg-[#FFF9F2] p-1 border border-[#F1E4D8]"
-            >
-              <button
-                type="button"
-                onClick={() => onChangeScope("country")}
-                aria-pressed={scope === "country"}
-                className={`rounded-xl px-3.5 py-2 text-xs font-bold whitespace-nowrap transition-colors ${
-                  scope === "country"
-                    ? `${theme.buttonBg} text-white`
-                    : "text-[#475569] hover:text-[#1E293B]"
-                }`}
+        {/* Selectors: Scope, Format (Clássico / Audição), Duration */}
+        <div className="space-y-4 border-y border-[#F3E8DD] py-5">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-xs font-bold text-[#334155]">Países:</span>
+              <div
+                role="group"
+                aria-label="Selecionar escopo do quiz"
+                className="inline-flex flex-wrap items-center gap-1 rounded-2xl bg-[#FFF9F2] p-1 border border-[#F1E4D8]"
               >
-                Só {selectedCountry.name}
-              </button>
-              <button
-                type="button"
-                onClick={() => onChangeScope("mixed")}
-                aria-pressed={scope === "mixed"}
-                className={`rounded-xl px-3.5 py-2 text-xs font-bold whitespace-nowrap transition-colors ${
-                  scope === "mixed"
-                    ? "bg-[#1E293B] text-white"
-                    : "text-[#475569] hover:text-[#1E293B]"
-                }`}
-              >
-                Todos os 6 países (misto)
-              </button>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="text-sm font-bold text-[#334155] flex items-center gap-1.5">
-              <Clock className="h-4 w-4 text-[#64748B]" aria-hidden="true" />
-              <span>Tempo:</span>
-            </span>
-            <div
-              role="group"
-              aria-label="Selecionar duração do quiz"
-              className="inline-flex items-center gap-1.5 rounded-2xl bg-[#FFF9F2] p-1 border border-[#F1E4D8]"
-            >
-              {DURATIONS.map((sec) => (
                 <button
-                  key={sec}
                   type="button"
-                  onClick={() => setDuration(sec)}
-                  aria-pressed={duration === sec}
-                  className={`rounded-xl px-4 py-2 text-xs font-bold tabular-nums transition-colors ${
-                    duration === sec
+                  onClick={() => onChangeScope("country")}
+                  aria-pressed={scope === "country"}
+                  className={`rounded-xl px-3.5 py-2 text-xs font-bold whitespace-nowrap transition-colors ${
+                    scope === "country"
                       ? `${theme.buttonBg} text-white`
                       : "text-[#475569] hover:text-[#1E293B]"
                   }`}
                 >
-                  {sec}s
+                  Só {selectedCountry.name}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeScope("mixed")}
+                  aria-pressed={scope === "mixed"}
+                  className={`rounded-xl px-3.5 py-2 text-xs font-bold whitespace-nowrap transition-colors ${
+                    scope === "mixed"
+                      ? "bg-[#1E293B] text-white"
+                      : "text-[#475569] hover:text-[#1E293B]"
+                  }`}
+                >
+                  6 países (misto)
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="text-xs font-bold text-[#334155]">Formato:</span>
+              <div
+                role="group"
+                aria-label="Selecionar formato do desafio"
+                className="inline-flex flex-wrap items-center gap-1 rounded-2xl bg-[#FFF9F2] p-1 border border-[#F1E4D8]"
+              >
+                <button
+                  type="button"
+                  onClick={() => onChangeChallengeMode("classic")}
+                  aria-pressed={challengeMode === "classic"}
+                  className={`rounded-xl px-3.5 py-2 text-xs font-bold whitespace-nowrap transition-colors ${
+                    challengeMode === "classic"
+                      ? `${theme.buttonBg} text-white`
+                      : "text-[#475569] hover:text-[#1E293B]"
+                  }`}
+                >
+                  Texto
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeChallengeMode("listening")}
+                  aria-pressed={challengeMode === "listening"}
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold whitespace-nowrap transition-colors ${
+                    challengeMode === "listening"
+                      ? "bg-[#7E22CE] text-white"
+                      : "text-[#475569] hover:text-[#1E293B]"
+                  }`}
+                >
+                  <Headphones className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Ouvir e adivinhar</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Clock className="h-4 w-4 text-[#64748B]" aria-hidden="true" />
+              <div
+                role="group"
+                aria-label="Selecionar duração do quiz"
+                className="inline-flex items-center gap-1 rounded-2xl bg-[#FFF9F2] p-1 border border-[#F1E4D8]"
+              >
+                {DURATIONS.map((sec) => (
+                  <button
+                    key={sec}
+                    type="button"
+                    onClick={() => setDuration(sec)}
+                    aria-pressed={duration === sec}
+                    className={`rounded-xl px-3 py-2 text-xs font-bold tabular-nums transition-colors ${
+                      duration === sec
+                        ? `${theme.buttonBg} text-white`
+                        : "text-[#475569] hover:text-[#1E293B]"
+                    }`}
+                  >
+                    {sec}s
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-bold text-[#334155] mr-1">Tema:</span>
+            <div
+              role="group"
+              aria-label="Selecionar tema do quiz"
+              className="flex flex-wrap items-center gap-1.5 rounded-2xl bg-[#FFF9F2] p-1 border border-[#F1E4D8]"
+            >
+              {TOPICS.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => onChangeTopic(item)}
+                  aria-pressed={topic === item}
+                  className={`rounded-xl px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-colors ${
+                    topic === item
+                      ? item === "Flerte"
+                        ? "bg-[#E11D48] text-white"
+                        : `${theme.buttonBg} text-white`
+                      : "text-[#475569] hover:text-[#1E293B]"
+                  }`}
+                >
+                  {item}
                 </button>
               ))}
             </div>
@@ -436,9 +534,7 @@ export function QuickQuizPanel({
                         ) : (
                           <XCircle className="h-4 w-4 text-[#BE123C] shrink-0" aria-hidden="true" />
                         )}
-                        {scope === "mixed" && (
-                          <CountryFlag countryId={ansCountry.id} size="sm" />
-                        )}
+                        <CountryFlag countryId={ansCountry.id} size="sm" />
                         <span>{ans.question.term}</span>
                         <span aria-hidden="true" className="text-[#94A3B8]">
                           ·
@@ -475,7 +571,7 @@ export function QuickQuizPanel({
                             term: ans.question.term,
                             meaningPt: ans.question.meaningPt,
                             exampleEs: ans.question.exampleEs,
-                            source: scope === "mixed" ? "Quiz misto" : "Quiz rápido",
+                            source: challengeMode === "listening" ? "Quiz de audição" : topic !== "Todas" ? `Quiz ${topic}` : scope === "mixed" ? "Quiz misto" : "Quiz rápido",
                           })
                         }
                         aria-pressed={saved}
@@ -508,6 +604,13 @@ export function QuickQuizPanel({
           >
             <RotateCcw className="h-4 w-4" aria-hidden="true" />
             <span>Jogar novamente</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setPhase("ready")}
+            className="inline-flex items-center gap-2 rounded-2xl border-2 border-[#E2E8F0] bg-white px-5 py-3 text-sm font-bold text-[#334155] hover:bg-[#FFF9F2]"
+          >
+            <span>Trocar tema ou formato</span>
           </button>
           <button
             type="button"
@@ -597,7 +700,7 @@ export function QuickQuizPanel({
           <div className="flex items-start justify-between gap-4">
             <div className="space-y-1.5">
               <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#64748B]">
-                {scope === "mixed" && (
+                {(scope === "mixed" || topic !== "Todas") && (
                   <>
                     <CountryFlag countryId={currentQuestionCountry.id} size="sm" />
                     <span className={getCountryTheme(currentQuestionCountry.id).textAccent}>
@@ -609,9 +712,11 @@ export function QuickQuizPanel({
                 <span>{currentQuestion.context}</span>
                 <span aria-hidden="true">·</span>
                 <span>
-                  {currentQuestion.direction === "term-to-meaning"
-                    ? "Qual é o significado?"
-                    : "Qual é a expressão?"}
+                  {currentQuestion.direction === "audio-to-meaning"
+                    ? "Compreensão auditiva"
+                    : currentQuestion.direction === "term-to-meaning"
+                      ? "Qual é o significado?"
+                      : "Qual é a expressão?"}
                 </span>
               </div>
               <h2 className="font-display text-2xl sm:text-3xl font-bold leading-snug text-[#1E293B]">
@@ -622,7 +727,9 @@ export function QuickQuizPanel({
             {currentQuestion.direction === "term-to-meaning" && (
               <button
                 type="button"
-                onClick={() => speakSpanish(currentQuestion.term, currentQuestionCountry.speechLocale)}
+                onClick={() =>
+                  speakSpanish(currentQuestion.term, currentQuestionCountry.speechLocale)
+                }
                 aria-label={`Ouvir pronúncia de ${currentQuestion.term}`}
                 className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${theme.softBg} ${theme.textAccent} hover:brightness-95`}
               >
@@ -630,6 +737,45 @@ export function QuickQuizPanel({
               </button>
             )}
           </div>
+
+          {/* Dedicated Listening Player */}
+          {currentQuestion.direction === "audio-to-meaning" && (
+            <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-[#E9D5FF] bg-[#FAF5FF] p-4">
+              <button
+                type="button"
+                onClick={() =>
+                  speakSpanish(
+                    currentQuestion.audioText ?? currentQuestion.term,
+                    currentQuestionCountry.speechLocale,
+                    0.94
+                  )
+                }
+                className="inline-flex items-center gap-2 rounded-2xl bg-[#7E22CE] px-5 py-2.5 text-sm font-bold text-white shadow-[0_3px_0_0_#581C87] hover:brightness-105 active:translate-y-[1px]"
+              >
+                <Volume2 className="h-4 w-4" aria-hidden="true" />
+                <span>Ouvir normal</span>
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  speakSpanish(
+                    currentQuestion.audioText ?? currentQuestion.term,
+                    currentQuestionCountry.speechLocale,
+                    0.72
+                  )
+                }
+                className="inline-flex items-center gap-2 rounded-2xl border-2 border-[#D8B4FE] bg-white px-4 py-2.5 text-sm font-bold text-[#6B21A8] hover:bg-[#F3E8FF]"
+              >
+                <Headphones className="h-4 w-4" aria-hidden="true" />
+                <span>Ouvir devagar (0.7x)</span>
+              </button>
+              {chosenOption !== null && (
+                <span className="ml-auto font-display text-base font-bold text-[#1E293B]">
+                  “{currentQuestion.term}”
+                </span>
+              )}
+            </div>
+          )}
 
           <div className="grid gap-3 sm:grid-cols-2">
             {currentQuestion.options.map((option, idx) => {

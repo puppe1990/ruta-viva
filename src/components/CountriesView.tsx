@@ -21,6 +21,7 @@ import type {
 } from "../types";
 import { getCountryPrep } from "../data/countries";
 import { getExercisesByCountry } from "../data/exercises";
+import type { ComparatorCategory } from "../data/slangComparator";
 import { computeLevel, countCompletedForCountry } from "../utils/learning";
 import type { CountryPassportEntry, PassportSummary } from "../utils/passport";
 import { speakSpanish } from "../utils/speech";
@@ -44,7 +45,7 @@ interface CountriesViewProps {
   onChangeLevel: (level: StudyLevel) => void;
   onNavigate: (view: AppView) => void;
   onStartQuickQuiz: () => void;
-  onStartMixedQuiz: () => void;
+  onStartMixedQuiz: (topic?: ComparatorCategory) => void;
   onToggleSavePhrase: (phrase: Omit<SavedPhrase, "mastered" | "savedAt">) => void;
   onAskTutorAbout: (question: string) => void;
 }

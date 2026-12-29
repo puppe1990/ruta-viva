@@ -1,6 +1,13 @@
 import type { CountryId } from "../types";
 
-export type ComparatorCategory = "Todas" | "Gíria" | "Cotidiano" | "Transporte" | "Comida" | "Saudação";
+export type ComparatorCategory =
+  | "Todas"
+  | "Flerte"
+  | "Gíria"
+  | "Cotidiano"
+  | "Transporte"
+  | "Comida"
+  | "Saudação";
 
 export interface ComparatorEntry {
   id: string;
@@ -183,6 +190,62 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
       co: { term: "Despelote", exampleEs: "Con la lluvia se volvió un despelote." },
       cl: { term: "Despelote", exampleEs: "La fiesta terminó en un despelote." },
       pe: { term: "Lío / Chongo", exampleEs: "Qué chongo se armó con el cambio de hora." },
+    },
+  },
+  {
+    id: "cmp-flertar",
+    conceptPt: "Flertar / Xavecar",
+    category: "Flerte",
+    notePt: "Cada país tem um verbo clássico para a arte de puxar papo e jogar charme.",
+    terms: {
+      ar: { term: "Chamuyar", exampleEs: "No hace falta chamuyar, me caés muy bien." },
+      mx: { term: "Ligar / Echar los perros", exampleEs: "Fuimos a la fiesta y se puso a ligar." },
+      es: { term: "Ligar / Tirar los tejos", exampleEs: "Creo que te está tirando los tejos." },
+      co: { term: "Coquetear / Echar el cuento", exampleEs: "Qué bien echas el cuento, me hiciste reír." },
+      cl: { term: "Jotear / Pinchar", exampleEs: "Empezaron a jotear en el carrete y salieron juntos." },
+      pe: { term: "Florear / Gilear", exampleEs: "No es por florear, pero tienes una gran sonrisa." },
+    },
+  },
+  {
+    id: "cmp-atraente",
+    conceptPt: "Pessoa linda / Atraente",
+    category: "Flerte",
+    notePt: "Elogios espontâneos muito usados no dia a dia romântico de cada destino.",
+    terms: {
+      ar: { term: "Bombón / Muy lindo(a)", exampleEs: "Sos un bombón, me encanta tu estilo." },
+      mx: { term: "Bien chulo(a) / Guapo(a)", exampleEs: "Tienes una sonrisa bien chula." },
+      es: { term: "Cañón / Muy mono(a)", exampleEs: "Qué mono eres cuando te sonrojas." },
+      co: { term: "Qué churro(a)", exampleEs: "¡Qué churro te ves hoy con esa camisa!" },
+      cl: { term: "Muy mino(a)", exampleEs: "Me parece súper mino y simpático." },
+      pe: { term: "Qué lindo(a) / Churro(a)", exampleEs: "Estás bien churro esta noche." },
+    },
+  },
+  {
+    id: "cmp-quimica",
+    conceptPt: "Ter química / Gostar de alguém",
+    category: "Flerte",
+    notePt: "Frases leves para demonstrar interesse sem soar formal demais.",
+    terms: {
+      ar: { term: "Tener onda / Me re cabés", exampleEs: "Siento que tenemos una re buena onda." },
+      mx: { term: "Me gustas un chorro", exampleEs: "La neta me gustas un chorro desde el café." },
+      es: { term: "Me molas mucho", exampleEs: "Me molas mucho, no dejo de sonreír contigo." },
+      co: { term: "Me trama / Qué química", exampleEs: "Me trama mucho conversar contigo." },
+      cl: { term: "Me tincas caleta", exampleEs: "Desde que te vi me tincas caleta." },
+      pe: { term: "Me gustas harto", exampleEs: "Tienes una vibra paja, me gustas harto." },
+    },
+  },
+  {
+    id: "cmp-convite",
+    conceptPt: "Convidar para sair / Encontro",
+    category: "Flerte",
+    notePt: "O jeito mais natural de chamar alguém para tomar um drink ou café.",
+    terms: {
+      ar: { term: "¿Te pinta tomar algo?", exampleEs: "¿Te pinta tomar una birra este viernes?" },
+      mx: { term: "¿Te late si salimos?", exampleEs: "¿Te late ir por tacos y un mezcal?" },
+      es: { term: "¿Te apetece quedar?", exampleEs: "¿Te apetece quedar mañana en La Latina?" },
+      co: { term: "¿Nos vemos para un tinto?", exampleEs: "¿Nos vemos ahorita para un tinto en Chapinero?" },
+      cl: { term: "¿Salimos a tomar algo po?", exampleEs: "¿Salimos el sábado po? Te invito yo." },
+      pe: { term: "¿Vamos por una chela?", exampleEs: "¿Te animas a ir por una chela a Barranco?" },
     },
   },
 ];

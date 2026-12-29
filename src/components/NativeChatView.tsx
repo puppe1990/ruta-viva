@@ -9,7 +9,13 @@ import {
   Volume2,
 } from "lucide-react";
 import { getCountryPrep } from "../data/countries";
-import { buildCustomScenarioPersona, EXTRA_SCENARIOS } from "../data/scenarios";
+import {
+  buildCustomScenarioPersona,
+  buildFlirtPersona,
+  EXTRA_SCENARIOS,
+  type FlirtGender,
+  type FlirtVibe,
+} from "../data/scenarios";
 import type {
   CountryId,
   CountryProfile,
@@ -22,6 +28,17 @@ import { speakSpanish } from "../utils/speech";
 import { getCountryTheme } from "../utils/themes";
 import { CountryFlag } from "./CountryFlag";
 import { CountryImage } from "./CountryImage";
+
+const FLIRT_GENDER_OPTIONS: Array<{ value: FlirtGender; label: string }> = [
+  { value: "feminino", label: "Ela" },
+  { value: "masculino", label: "Ele" },
+];
+
+const FLIRT_VIBE_OPTIONS: Array<{ value: FlirtVibe; label: string }> = [
+  { value: "romantico", label: "Romântico" },
+  { value: "bem-humorado", label: "Bem-humorado" },
+  { value: "direto", label: "Direto" },
+];
 
 interface NativeChatViewProps {
   countries: CountryProfile[];
@@ -58,6 +75,8 @@ export function NativeChatView({
   onAskTutorAbout,
 }: NativeChatViewProps) {
   const [personaId, setPersonaId] = useState(selectedCountry.personas[0].id);
+  const [flirtGender, setFlirtGender] = useState<FlirtGender>("feminino");
+  const [flirtVibe, setFlirtVibe] = useState<FlirtVibe>("romantico");
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -65,18 +84,27 @@ export function NativeChatView({
   const endRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    setPersonaId(selectedCountry.personas[0].id);
+    setPersonaId((prev) => {
+      if (prev.includes("-scn-flerte")) {
+        return `${selectedCountry.id}-scn-flerte-${flirtGender}-${flirtVibe}`;
+      }
+      return selectedCountry.personas[0].id;
+    });
     setError(null);
   }, [selectedCountry]);
 
   const prep = getCountryPrep(selectedCountry.id);
   const theme = getCountryTheme(selectedCountry.id);
+  const isFlirtMode = personaId.includes("-scn-flerte");
+  const flirtPersona = buildFlirtPersona(selectedCountry, flirtGender, flirtVibe);
+
   const extraPersonas = EXTRA_SCENARIOS.map((tpl) =>
-    buildCustomScenarioPersona(selectedCountry, tpl)
+    tpl.id === "flerte" ? flirtPersona : buildCustomScenarioPersona(selectedCountry, tpl)
   );
   const allPersonas = [...selectedCountry.personas, ...extraPersonas];
-  const persona =
-    allPersonas.find((p) => p.id === personaId) ?? selectedCountry.personas[0];
+  const persona = isFlirtMode
+    ? flirtPersona
+    : allPersonas.find((p) => p.id === personaId) ?? selectedCountry.personas[0];
 
   const messages = conversations[persona.id]?.length
     ? conversations[persona.id]
@@ -90,6 +118,13 @@ export function NativeChatView({
   const quickReplies = lastAssistantMsg?.suggestedReplies ?? persona.starterReplies;
 
   const isSaved = (id: string) => savedPhrases.some((p) => p.id === id);
+
+  const selectFlirtConfig = (nextGender: FlirtGender, nextVibe: FlirtVibe) => {
+    setFlirtGender(nextGender);
+    setFlirtVibe(nextVibe);
+    setPersonaId(`${selectedCountry.id}-scn-flerte-${nextGender}-${nextVibe}`);
+    setError(null);
+  };
 
   const sendMessage = async (textToSend: string) => {
     const clean = textToSend.trim();
@@ -263,8 +298,11 @@ export function NativeChatView({
             <p className="text-xs font-bold text-[#64748B]">Mais cenários do dia a dia</p>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
               {EXTRA_SCENARIOS.map((tpl) => {
-                const scnPersona = buildCustomScenarioPersona(selectedCountry, tpl);
-                const active = scnPersona.id === persona.id;
+                const isFlirtTpl = tpl.id === "flerte";
+                const scnPersona = isFlirtTpl
+                  ? flirtPersona
+                  : buildCustomScenarioPersona(selectedCountry, tpl);
+                const active = isFlirtTpl ? isFlirtMode : scnPersona.id === persona.id;
                 return (
                   <button
                     key={tpl.id}
@@ -337,6 +375,54 @@ export function NativeChatView({
               </button>
             </div>
           </div>
+
+          {isFlirtMode && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#FCE7F3] bg-[#FFF5F8] px-5 py-2.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold text-[#9F1239]">Par:</span>
+                {FLIRT_GENDER_OPTIONS.map((opt) => {
+                  const active = flirtGender === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => selectFlirtConfig(opt.value, flirtVibe)}
+                      className={`rounded-xl border-2 px-3 py-1 text-xs font-bold transition-colors ${
+                        active
+                          ? "border-[#E11D48] bg-[#E11D48] text-white"
+                          : "border-[#FBCFE8] bg-white text-[#9F1239] hover:bg-[#FFE4EC]"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold text-[#9F1239]">Vibe:</span>
+                {FLIRT_VIBE_OPTIONS.map((opt) => {
+                  const active = flirtVibe === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => selectFlirtConfig(flirtGender, opt.value)}
+                      className={`rounded-xl border-2 px-3 py-1 text-xs font-bold transition-colors ${
+                        active
+                          ? "border-[#E11D48] bg-[#E11D48] text-white"
+                          : "border-[#FBCFE8] bg-white text-[#9F1239] hover:bg-[#FFE4EC]"
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Messages */}
           <div className="flex-1 overflow-y-auto px-5 py-5 space-y-5 bg-[#FFFDF9]/50">

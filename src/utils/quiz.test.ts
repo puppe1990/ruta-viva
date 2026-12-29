@@ -4,6 +4,7 @@ import { COUNTRIES } from "../data/countries";
 import {
   buildMixedSlangQuizQuestions,
   buildSlangQuizQuestions,
+  buildThemedQuizQuestions,
   isNewBestScore,
   scoreQuizRound,
 } from "./quiz";
@@ -35,6 +36,45 @@ test("buildMixedSlangQuizQuestions includes all 6 countries with valid unique op
     assert.equal(new Set(q.options).size, 4);
     assert.equal(q.options.includes(q.correctAnswer), true);
     assert.ok(q.countryName);
+  }
+});
+
+test("buildThemedQuizQuestions creates topic-filtered rounds for Flerte and Comida", () => {
+  const flirtMixed = buildThemedQuizQuestions(COUNTRIES, "Flerte", null, 6, 11);
+  assert.equal(flirtMixed.length, 6);
+  for (const q of flirtMixed) {
+    assert.equal(q.category, "Flerte");
+    assert.equal(q.options.length, 4);
+    assert.equal(new Set(q.options).size, 4);
+    assert.equal(q.options.includes(q.correctAnswer), true);
+  }
+
+  const foodAr = buildThemedQuizQuestions(COUNTRIES, "Comida", COUNTRIES[0], 4, 21);
+  assert.ok(foodAr.length >= 2);
+  for (const q of foodAr) {
+    assert.equal(q.category, "Comida");
+    assert.equal(q.countryId, "ar");
+    assert.equal(q.options.length, 4);
+    assert.equal(q.options.includes(q.correctAnswer), true);
+  }
+});
+
+test("listening mode generates audio-to-meaning prompts without leaking the Spanish term", () => {
+  const qs = buildThemedQuizQuestions(COUNTRIES, "Flerte", null, 6, 99, "listening");
+  assert.equal(qs.length, 6);
+  for (const q of qs) {
+    assert.equal(q.direction, "audio-to-meaning");
+    assert.equal(q.prompt.toLowerCase().includes(q.term.toLowerCase()), false);
+    assert.ok(q.audioText && q.audioText.length > 0);
+    assert.equal(q.options.length, 4);
+    assert.equal(q.options.includes(q.correctAnswer), true);
+  }
+
+  const countryListen = buildSlangQuizQuestions(COUNTRIES[1], COUNTRIES, 5, 5, "listening");
+  for (const q of countryListen) {
+    assert.equal(q.direction, "audio-to-meaning");
+    assert.equal(q.prompt.toLowerCase().includes(q.term.toLowerCase()), false);
+    assert.ok(q.audioText);
   }
 });
 

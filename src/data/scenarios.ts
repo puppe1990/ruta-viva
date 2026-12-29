@@ -520,3 +520,666 @@ export function buildCustomScenarioPersona(
     starterReplies: open.replies,
   };
 }
+
+export type FlirtGender = "feminino" | "masculino";
+export type FlirtVibe = "romantico" | "bem-humorado" | "direto";
+
+interface FlirtVibeCopy {
+  scenarioTitle: string;
+  scenarioGoal: string;
+  es: string;
+  pt: string;
+  slang: Array<{ term: string; meaningPt: string }>;
+  replies: string[];
+}
+
+const FLIRT_PROFILES: Record<
+  CountryId,
+  {
+    neighborhood: string;
+    feminino: { name: string; role: string };
+    masculino: { name: string; role: string };
+    vibes: Record<FlirtVibe, Record<FlirtGender, FlirtVibeCopy>>;
+  }
+> = {
+  ar: {
+    neighborhood: "Palermo Soho, Buenos Aires",
+    feminino: { name: "Micaela", role: "Designer em um barzinho" },
+    masculino: { name: "Tomás", role: "Fotógrafo em um barzinho" },
+    vibes: {
+      romantico: {
+        feminino: {
+          scenarioTitle: "Flerte romântico em Palermo",
+          scenarioGoal: "Trocar elogios sinceros com voseo suave e estender a conversa.",
+          es: "¡Hola! Perdoná que me acerque así, pero me encantó tu sonrisa desde que entraste. Con esa calma y esa mirada, me parece que la noche en Buenos Aires se puso más linda. ¿Te quedás un rato charlando conmigo?",
+          pt: "Oi! Desculpa eu chegar assim, mas adorei seu sorriso desde que você entrou. Com essa calma e esse olhar, acho que a noite em Buenos Aires ficou mais bonita. Fica um pouco conversando comigo?",
+          slang: [
+            { term: "chamuyo", meaningPt: "lábia / charme na conversa (Argentina)" },
+            { term: "re linda", meaningPt: "super bonita / encantadora" },
+          ],
+          replies: [
+            "Me encantó cómo hablás, tenés una vibra muy linda.",
+            "¡Qué dulce tu chamuyo! Claro que me quedo charlando.",
+            "¿Siempre venís a este bar en Palermo?",
+          ],
+        },
+        masculino: {
+          scenarioTitle: "Flerte romântico em Palermo",
+          scenarioGoal: "Trocar elogios sinceros com voseo suave e estender a conversa.",
+          es: "¡Hola! Perdoná que me acerque así, pero me encantó tu sonrisa desde que entraste. Tenés una mirada muy cálida, de esas que te hacen olvidar el apuro de la ciudad. ¿Te quedás un rato charlando conmigo?",
+          pt: "Oi! Desculpa eu chegar assim, mas adorei seu sorriso desde que você entrou. Você tem um olhar muito acolhedor, daqueles que fazem esquecer a pressa da cidade. Fica um pouco conversando comigo?",
+          slang: [
+            { term: "chamuyo", meaningPt: "lábia / charme na conversa (Argentina)" },
+            { term: "copado", meaningPt: "muito legal / agradável" },
+          ],
+          replies: [
+            "¡Qué lindo lo que decís! Me encantaría quedarme un rato.",
+            "Tenés un chamuyo muy sincero, me hiciste sonreír.",
+            "¿Sos de acá o estás disfrutando la noche en Palermo?",
+          ],
+        },
+      },
+      "bem-humorado": {
+        feminino: {
+          scenarioTitle: "Flerte bem-humorado em Palermo",
+          scenarioGoal: "Brincar com xaveco leve, rir junto e puxar uma bebida.",
+          es: "¡Che, hola! Te advierto que tengo cero chamuyo, pero acabo de perder una apuesta con mis amigos por venir a saludarte. ¿Me salvás la noche contándome si sos de acá o turista?",
+          pt: "Ei, oi! Já aviso que tenho zero xaveco, mas acabei de perder uma aposta com meus amigos por vir te cumprimentar. Salva minha noite me contando se você é daqui ou turista?",
+          slang: [
+            { term: "chamuyo", meaningPt: "lábia / xaveco argentino" },
+            { term: "che", meaningPt: "ei / ô (vocativo típico argentino)" },
+          ],
+          replies: [
+            "¡Jaja, re buen intento! Me tenés que invitar una birra ahora.",
+            "Si esto es cero chamuyo, no quiero imaginar tu mejor versión.",
+            "Te salvo la noche: estoy paseando y me copa tu onda.",
+          ],
+        },
+        masculino: {
+          scenarioTitle: "Flerte bem-humorado em Palermo",
+          scenarioGoal: "Brincar com xaveco leve, rir junto e puxar uma bebida.",
+          es: "¡Che, hola! Soy malísimo con el chamuyo, así que te voy a tirar la posta: te vi riéndote y pensé que no podía irme sin saludarte. ¿Tomamos una birra o me mandás de vuelta a la barra?",
+          pt: "Ei, oi! Sou péssimo no xaveco, então vou mandar a real: te vi rindo e pensei que não podia ir embora sem te dar oi. Tomamos uma cerveja ou você me manda de volta pro balcão?",
+          slang: [
+            { term: "tirar la posta", meaningPt: "mandar a real / falar a verdade" },
+            { term: "birra", meaningPt: "cerveja (gíria argentina)" },
+          ],
+          replies: [
+            "¡Jaja, me caíste bárbaro! Pedí esa birra.",
+            "Por la sinceridad, te salvaste de volver a la barra.",
+            "A ver si después de la birra mejora el chamuyo.",
+          ],
+        },
+      },
+      direto: {
+        feminino: {
+          scenarioTitle: "Flerte direto em Palermo",
+          scenarioGoal: "Ser objetivo com elegância, elogiar e já fazer um convite.",
+          es: "¡Hola! No voy a dar vueltas: me pareciste re atractiva tu energía y te quería conocer. ¿Te pinta que nos tomemos algo juntos acá o en otro bar cerca?",
+          pt: "Oi! Não vou enrolar: achei sua energia super atraente e queria te conhecer. Topa tomarmos algo juntos aqui ou em outro bar aqui perto?",
+          slang: [
+            { term: "¿te pinta?", meaningPt: "topa? / te anima? (Argentina)" },
+            { term: "sin vueltas", meaningPt: "sem enrolação, direto ao ponto" },
+          ],
+          replies: [
+            "¡Me encanta que seas tan directa! Sí, me re pinta.",
+            "Vamos acá mismo primero y después vemos.",
+            "Buena actitud. ¿Cómo te llamás y qué vas a tomar?",
+          ],
+        },
+        masculino: {
+          scenarioTitle: "Flerte direto em Palermo",
+          scenarioGoal: "Ser objetivo com elegância, elogiar e já fazer um convite.",
+          es: "¡Hola! Voy sin vueltas porque me parecés muy interesante: ¿te pinta compartir un trago conmigo y ver si tenemos buena onda?",
+          pt: "Oi! Vou direto ao ponto porque achei você muito interessante: topa dividir um drink comigo e ver se rola uma boa química?",
+          slang: [
+            { term: "¿te pinta?", meaningPt: "topa? / anima? (Argentina)" },
+            { term: "buena onda", meaningPt: "boa energia / conexão" },
+          ],
+          replies: [
+            "¡Dale! Me copa la gente que habla sin vueltas.",
+            "Un trago suena bárbaro, sentate.",
+            "¿Siempre sos así de decidido en Buenos Aires?",
+          ],
+        },
+      },
+    },
+  },
+  mx: {
+    neighborhood: "Roma Norte, Ciudad de México",
+    feminino: { name: "Mariana", role: "Musicista em um terraço" },
+    masculino: { name: "Diego", role: "Ilustrador em um terraço" },
+    vibes: {
+      romantico: {
+        feminino: {
+          scenarioTitle: "Flerte romântico em Roma Norte",
+          scenarioGoal: "Usar elogios carinhosos no estilo mexicano e convidar para conversar.",
+          es: "¡Hola! Qué buena vibra traes esta noche. Con esa sonrisa tan linda iluminas todo el lugar. ¿Te late si platicamos un ratito aquí en la terraza con algo rico?",
+          pt: "Oi! Que boa energia você trouxe essa noite. Com esse sorriso tão lindo você ilumina o lugar inteiro. Topa conversar um pouquinho aqui no terraço com algo gostoso?",
+          slang: [
+            { term: "¿te late?", meaningPt: "você topa? / parece uma boa ideia? (México)" },
+            { term: "buena vibra", meaningPt: "boa energia" },
+          ],
+          replies: [
+            "¡Sí me late muchísimo! Tú también tienes una sonrisa súper chula.",
+            "Qué linda forma de saludar, platiquemos un rato.",
+            "Me encanta este lugar, ¿te gusta el mezcal?",
+          ],
+        },
+        masculino: {
+          scenarioTitle: "Flerte romântico em Roma Norte",
+          scenarioGoal: "Usar elogios carinhosos no estilo mexicano e convidar para conversar.",
+          es: "¡Hola! Qué detalle encontrarte por aquí. Me encanta la calma que transmites y esa mirada tan padre. ¿Te late que compartamos un café o un mezcal para platicar?",
+          pt: "Oi! Que sorte te encontrar por aqui. Adoro a calma que você transmite e esse olhar tão legal. Topa dividirmos um café ou um mezcal para conversar?",
+          slang: [
+            { term: "¿te late?", meaningPt: "você topa? (México)" },
+            { term: "padre", meaningPt: "legal / incrível (México)" },
+          ],
+          replies: [
+            "¡Claro que me late! Un mezcal suena perfecto.",
+            "Gracias, qué tierno comentario. ¿Eres de CDMX?",
+            "Me gusta mucho la música de esta terraza.",
+          ],
+        },
+      },
+      "bem-humorado": {
+        feminino: {
+          scenarioTitle: "Flerte bem-humorado em Roma Norte",
+          scenarioGoal: "Quebrar o gelo com humor e entrar na brincadeira local.",
+          es: "¡Hola! Dicen que no se vale ligar en la barra, pero como ya pedí guacamole para dos, necesito cómplice. ¿Te apuntas o me dejas acabármelo solita?",
+          pt: "Oi! Dizem que não vale flertar no balcão, mas como já pedi guacamole para dois, preciso de cúmplice. Você topa ou me deixa comer tudo sozinha?",
+          slang: [
+            { term: "ligar", meaningPt: "flertar / paquerar" },
+            { term: "no se vale", meaningPt: "não vale / não é justo" },
+          ],
+          replies: [
+            "¡Obvio me apunto! Nadie debe enfrentar un guacamole solo.",
+            "Jaja, qué buena jugada para ligar. Me encanta.",
+            "Yo llevo los tragos y tú me cuentas tu mejor historia.",
+          ],
+        },
+        masculino: {
+          scenarioTitle: "Flerte bem-humorado em Roma Norte",
+          scenarioGoal: "Quebrar o gelo com humor e entrar na brincadeira local.",
+          es: "¡Hola! Pregunta seria para romper el hielo: ¿tacos al pastor con piña o sin piña? De tu respuesta depende si te invito el próximo trago y te sigo ligando.",
+          pt: "Oi! Pergunta séria para quebrar o gelo: tacos al pastor com abacaxi ou sem abacaxi? Da sua resposta depende se eu pago o próximo drink e continuo flertando.",
+          slang: [
+            { term: "ligar", meaningPt: "flertar / paquerar" },
+            { term: "romper el hielo", meaningPt: "quebrar o gelo" },
+          ],
+          replies: [
+            "¡Con piña siempre! Ahora te toca invitarme ese trago.",
+            "Jaja, qué pregunta tan mexicana. Acepto el reto.",
+            "Si además sabes dónde están los mejores tacos, ya ganaste.",
+          ],
+        },
+      },
+      direto: {
+        feminino: {
+          scenarioTitle: "Flerte direto em Roma Norte",
+          scenarioGoal: "Demonstrar interesse claro com simpatia e propor um próximo passo.",
+          es: "¡Hola! Te soy súper honesta: me llamaste la atención apenas entraste y me encantaría conocerte mejor. ¿Salimos por un trago esta noche o me pasas tu número?",
+          pt: "Oi! Vou ser super sincera: você chamou minha atenção assim que entrou e eu adoraria te conhecer melhor. Saímos para um drink hoje ou me passa seu número?",
+          slang: [
+            { term: "llamar la atención", meaningPt: "chamar atenção / despertar interesse" },
+            { term: "platicar", meaningPt: "conversar (muito usado no México)" },
+          ],
+          replies: [
+            "¡Qué chida tu seguridad! Mejor platicamos un rato aquí primero.",
+            "Me encantó lo directa que eres, te paso mi número.",
+            "¡Va! Pide otro trago y nos conocemos bien.",
+          ],
+        },
+        masculino: {
+          scenarioTitle: "Flerte direto em Roma Norte",
+          scenarioGoal: "Demonstrar interesse claro com simpatia e propor um próximo passo.",
+          es: "¡Hola! No me gusta quedarme con las ganas: me pareciste muy atractiva y traes una vibra increíble. ¿Te late que nos sentemos juntos a platicar un rato?",
+          pt: "Oi! Não gosto de ficar na vontade: te achei muito atraente e você tem uma energia incrível. Topa sentarmos juntos para conversar um pouco?",
+          slang: [
+            { term: "quedarse con las ganas", meaningPt: "ficar na vontade" },
+            { term: "¿te late?", meaningPt: "você topa? (México)" },
+          ],
+          replies: [
+            "¡Me late! Gracias por atreverte a venir.",
+            "Qué buen detalle, sí quiero platicar contigo.",
+            "Me gusta la gente directa, ¿de qué parte eres?",
+          ],
+        },
+      },
+    },
+  },
+  es: {
+    neighborhood: "Chueca, Madrid",
+    feminino: { name: "Inés", role: "Arquiteta em um café" },
+    masculino: { name: "Mateo", role: "Editor em um café" },
+    vibes: {
+      romantico: {
+        feminino: {
+          scenarioTitle: "Flerte romântico em Chueca",
+          scenarioGoal: "Elogiar com leveza espanhola e combinar umas cañas.",
+          es: "¡Oye! No suelo tirar los tejos así de rápido, pero es que tienes una mirada preciosa y una energía que calma toda la tarde. ¿Te apetece que nos pidamos unas cañas y charlemos?",
+          pt: "Ei! Não costumo dar em cima tão rápido, mas é que você tem um olhar lindo e uma energia que acalma a tarde inteira. Topa pedirmos uns chopes e conversarmos?",
+          slang: [
+            { term: "tirar los tejos", meaningPt: "dar em cima / jogar charme (Espanha)" },
+            { term: "cañas", meaningPt: "chopes pequenos (Espanha)" },
+          ],
+          replies: [
+            "¡Qué encanto eres! Claro que me apetecen esas cañas.",
+            "Me mola mucho cómo tiras los tejos, sin prisas.",
+            "Tú también tienes una sonrisa que alegra el café entero.",
+          ],
+        },
+        masculino: {
+          scenarioTitle: "Flerte romântico em Chueca",
+          scenarioGoal: "Elogiar com leveza espanhola e combinar umas cañas.",
+          es: "¡Oye! Te confieso que me quedé mirándote un segundo de más porque tienes una sonrisa increíble. ¿Te apetece compartir mesa y ver adónde nos lleva la charla?",
+          pt: "Ei! Confesso que fiquei te olhando um segundo a mais porque você tem um sorriso incrível. Topa dividir a mesa e ver onde a conversa nos leva?",
+          slang: [
+            { term: "¿te apetece?", meaningPt: "você tem vontade? / topa?" },
+            { term: "charla", meaningPt: "conversa gostosa / papo" },
+          ],
+          replies: [
+            "Me encanta tu sinceridad, siéntate conmigo.",
+            "¡Vale! Con una conversación así la tarde mejora un montón.",
+            "¿Siempre vienes a este café por las tardes?",
+          ],
+        },
+      },
+      "bem-humorado": {
+        feminino: {
+          scenarioTitle: "Flerte bem-humorado em Chueca",
+          scenarioGoal: "Brincar com ironia leve e manter o clima descontraído.",
+          es: "¡Oye! Necesito tu opinión de experta o experto: ¿este sitio tiene las mejores bravas de Madrid o solo vine aquí porque te vi desde la ventana? Prometo que me mola el buen humor.",
+          pt: "Ei! Preciso da sua opinião: esse lugar tem as melhores batatas bravas de Madri ou só vim aqui porque te vi da janela? Prometo que curto bom humor.",
+          slang: [
+            { term: "molar", meaningPt: "ser muito legal / atraente (Espanha)" },
+            { term: "bravas", meaningPt: "batatas fritas picantes típicas de Madri" },
+          ],
+          replies: [
+            "¡Jaja, me mola tu estrategia! Pide las bravas y lo comprobamos.",
+            "Yo creo que fue una mezcla de las dos cosas.",
+            "Vale, punto para ti por originalidad.",
+          ],
+        },
+        masculino: {
+          scenarioTitle: "Flerte bem-humorado em Chueca",
+          scenarioGoal: "Brincar com ironia leve e manter o clima descontraído.",
+          es: "¡Oye! Te juro que venía concentrado en mi café, pero me distrajiste con esa risa. ¿Me invitas a una excusa mejor o empezamos ya a tirarnos los tejos con dignidad?",
+          pt: "Ei! Juro que vim focado no meu café, mas você me distraiu com essa risada. Me dá uma desculpa melhor ou já começamos a dar em cima um do outro com dignidade?",
+          slang: [
+            { term: "tirar los tejos", meaningPt: "dar em cima / jogar charme" },
+            { term: "molar", meaningPt: "ser legal / agradar" },
+          ],
+          replies: [
+            "¡Jaja, me parece un planazo! Empezamos por una caña.",
+            "Tienes mucho desparpajo, me mola.",
+            "Si sabes recomendar tapas buenas, tienes media batalla ganada.",
+          ],
+        },
+      },
+      direto: {
+        feminino: {
+          scenarioTitle: "Flerte direto em Chueca",
+          scenarioGoal: "Ser direta e encantadora ao propor um encontro em Madri.",
+          es: "¡Hola! Voy al grano: me encantas, tienes un estilazo tremendo y me apetece conocerte. ¿Quedamos esta noche por el barrio o te quedas ya un rato aquí?",
+          pt: "Oi! Vou direto ao ponto: adorei você, tem um estilo incrível e estou com vontade de te conhecer. Marcamos hoje à noite pelo bairro ou você já fica um pouco aqui?",
+          slang: [
+            { term: "ir al grano", meaningPt: "ir direto ao ponto" },
+            { term: "estilazo", meaningPt: "muito estilo / presença" },
+          ],
+          replies: [
+            "Me gusta la gente clara. Mejor nos quedamos aquí ahora y luego vemos.",
+            "¡Qué buen rollo! Esta noche por Chueca suena genial.",
+            "Gracias por el piropo, ¿cómo te llamas?",
+          ],
+        },
+        masculino: {
+          scenarioTitle: "Flerte direto em Chueca",
+          scenarioGoal: "Ser direto e encantador ao propor um encontro em Madri.",
+          es: "¡Hola! Sin rodeos: me pareces guapísima y me molaría mucho invitarte a cenar o a tomar algo. ¿Te apetece que lo hagamos realidad hoy mismo?",
+          pt: "Oi! Sem rodeios: te acho linda demais e ia curtir muito te convidar para jantar ou tomar algo. Topa transformar isso em realidade hoje mesmo?",
+          slang: [
+            { term: "molar", meaningPt: "curtir / gostar muito (Espanha)" },
+            { term: "sin rodeos", meaningPt: "sem rodeios, direto" },
+          ],
+          replies: [
+            "¡Vale! Me encanta cuando alguien va sin rodeos.",
+            "Primero unas cañas para romper el hielo y después ya veremos.",
+            "Qué seguro de ti mismo, me parece estupendo.",
+          ],
+        },
+      },
+    },
+  },
+  co: {
+    neighborhood: "Chapinero Alto, Bogotá",
+    feminino: { name: "Salomé", role: "Produtora cultural" },
+    masculino: { name: "Simón", role: "Músico e produtor" },
+    vibes: {
+      romantico: {
+        feminino: {
+          scenarioTitle: "Flerte romântico em Chapinero Alto",
+          scenarioGoal: "Usar carinho colombiano (usted suave) e convidar para um café ou salsa.",
+          es: "¡Hola! Qué pena interrumpirle, pero es que tiene una energía muy linda y una sonrisa de película. Con mucho gusto le invitaría un tinto para que nos conozcamos mejor, ¿qué me dice?",
+          pt: "Oi! Desculpe te interromper, mas é que você tem uma energia muito linda e um sorriso de cinema. Com muito gosto te convidaria para um cafezinho para nos conhecermos melhor, o que me diz?",
+          slang: [
+            { term: "tinto", meaningPt: "cafezinho preto coado (Colômbia)" },
+            { term: "qué pena", meaningPt: "com licença / desculpe o incômodo" },
+          ],
+          replies: [
+            "¡Qué detalle tan hermoso! Un tinto con usted suena perfecto.",
+            "Gracias, no es ninguna pena. Me encantaría charlar.",
+            "Usted también tiene una calidez muy bacana.",
+          ],
+        },
+        masculino: {
+          scenarioTitle: "Flerte romântico em Chapinero Alto",
+          scenarioGoal: "Usar carinho colombiano (usted suave) e convidar para um café ou salsa.",
+          es: "¡Hola! Me perdona el atrevimiento, pero hace rato noté su sonrisa y no quería irme sin decirle que se ve increíble. ¿Me regala un ratico para conversar o bailar salsa más tarde?",
+          pt: "Oi! Me perdoa o atrevimento, mas faz tempo que notei seu sorriso e não queria ir embora sem dizer que você está incrível. Me dá um tempinho para conversar ou dançar salsa mais tarde?",
+          slang: [
+            { term: "¿me regala...?", meaningPt: "forma carinhosa colombiana de pedir algo" },
+            { term: "ratico", meaningPt: "um tempinho (diminutivo afetivo)" },
+          ],
+          replies: [
+            "Claro que sí, con mucho gusto le regalo ese ratico.",
+            "Me gusta cómo echa el cuento, tan respetuoso y lindo.",
+            "A bailar salsa siempre me apunto, ¡de una!",
+          ],
+        },
+      },
+      "bem-humorado": {
+        feminino: {
+          scenarioTitle: "Flerte bem-humorado em Chapinero Alto",
+          scenarioGoal: "Entrar no jogo do 'echar el cuento' com leveza e bom humor.",
+          es: "¡Hola! Dicen en Bogotá que si hace frío hay que buscar buena compañía y un buen tinto. ¿Usted ya pasó el examen para echar el cuento conmigo o me toca seguir buscando?",
+          pt: "Oi! Dizem em Bogotá que se faz frio é preciso buscar boa companhia e um bom cafezinho. Você já passou na prova para conversar com charme comigo ou preciso continuar procurando?",
+          slang: [
+            { term: "echar el cuento", meaningPt: "flertar / conversar com charme (Colômbia)" },
+            { term: "tinto", meaningPt: "cafezinho preto" },
+          ],
+          replies: [
+            "¡Jaja, creo que lo pasé con honores! Invíteme ese tinto.",
+            "Me encanta tu humor. ¿Y si mejor pasamos al aguapanela?",
+            "Uy, toca demostrarlo entonces. Cuéntame algo bacano.",
+          ],
+        },
+        masculino: {
+          scenarioTitle: "Flerte bem-humorado em Chapinero Alto",
+          scenarioGoal: "Entrar no jogo do 'echar el cuento' com leveza e bom humor.",
+          es: "¡Quiubo! Con permiso, pero me dijeron que hoy era día de echar el cuento bonito y yo siempre sigo las reglas. ¿Qué tan churra o qué tan buena pareja de baile es usted?",
+          pt: "E aí! Com licença, mas me disseram que hoje era dia de jogar charme bonito e eu sempre sigo as regras. Quão incrível ou bom par de dança você é?",
+          slang: [
+            { term: "churro/a", meaningPt: "pessoa muito bonita / atraente (Colômbia)" },
+            { term: "echar el cuento", meaningPt: "flertar com charme" },
+          ],
+          replies: [
+            "¡Jaja, qué forma tan chévere de empezar! En salsa me defiendo.",
+            "¡De una! Me encanta que sigas las reglas así.",
+            "Bailando nos conocemos mejor, ¿vamos?",
+          ],
+        },
+      },
+      direto: {
+        feminino: {
+          scenarioTitle: "Flerte direto em Chapinero Alto",
+          scenarioGoal: "Fazer um convite claro e afetuoso usando expressões colombianas.",
+          es: "¡Hola! Te lo digo de frente: me gustaste muchísimo apenas te vi y tienes una presencia muy bacana. ¿De una nos tomamos algo juntos esta noche?",
+          pt: "Oi! Te falo na lata: gostei muito de você assim que te vi e você tem uma presença incrível. Bora tomar algo juntos hoje à noite?",
+          slang: [
+            { term: "de una", meaningPt: "na hora / topo agora mesmo (Colômbia)" },
+            { term: "bacano/a", meaningPt: "muito legal / incrível" },
+          ],
+          replies: [
+            "¡De una! Qué alegría que seas tan directa.",
+            "Me cayó súper bien tu energía, sí acepto.",
+            "Vamos por un cóctel cerca de aquí y seguimos hablando.",
+          ],
+        },
+        masculino: {
+          scenarioTitle: "Flerte direto em Chapinero Alto",
+          scenarioGoal: "Fazer um convite claro e afetuoso usando expressões colombianas.",
+          es: "¡Hola! Sin darle muchas vueltas: me pareciste muy churra y quería conocerte hoy mismo. ¿Nos vemos en una mesa y pedimos algo rico?",
+          pt: "Oi! Sem dar muita volta: achei você muito linda e queria te conhecer hoje mesmo. Nos sentamos em uma mesa e pedimos algo gostoso?",
+          slang: [
+            { term: "churro/a", meaningPt: "pessoa muito bonita / atraente" },
+            { term: "parchar", meaningPt: "curtir junto / ficar de boa" },
+          ],
+          replies: [
+            "¡Claro que sí! Qué rico parchar un rato contigo.",
+            "Gracias por el piropo, vamos a pedir algo.",
+            "Me gusta la gente decidida y amable.",
+          ],
+        },
+      },
+    },
+  },
+  cl: {
+    neighborhood: "Barrio Italia, Santiago",
+    feminino: { name: "Antonia", role: "Fotógrafa" },
+    masculino: { name: "Benjamín", role: "Chef de café" },
+    vibes: {
+      romantico: {
+        feminino: {
+          scenarioTitle: "Flerte romântico em Barrio Italia",
+          scenarioGoal: "Usar o charme chileno leve com 'me tincaste' e '-po'.",
+          es: "¡Hola po! Perdona si te interrumpo, pero me tincaste al tiro cuando entraste con esa sonrisa tan linda. ¿Te quedas conmigo un ratito disfrutando la tarde?",
+          pt: "Oi! Desculpa te interromper, mas gostei de você na hora que entrou com esse sorriso tão lindo. Fica um pouquinho comigo curtindo a tarde?",
+          slang: [
+            { term: "me tincaste", meaningPt: "me interessei por você (Chile)" },
+            { term: "al tiro", meaningPt: "imediatamente / na hora" },
+          ],
+          replies: [
+            "¡Sí po, me quedo! Tú también me tincaste súper bien.",
+            "Qué bacán tu forma de saludar, tan cálida.",
+            "Me encanta este barrio, ¿siempre vienes por acá?",
+          ],
+        },
+        masculino: {
+          scenarioTitle: "Flerte romântico em Barrio Italia",
+          scenarioGoal: "Usar o charme chileno leve com 'me tincaste' e '-po'.",
+          es: "¡Hola po! Te digo la firme, me tincaste muchísimo apenas te vi. Tienes una vibra tranquila que dan ganas de conversar horas. ¿Te invito un café o una piscola?",
+          pt: "Oi! Te falo a verdade, gostei muito de você assim que te vi. Você tem uma energia tranquila que dá vontade de conversar por horas. Te pago um café ou uma piscola?",
+          slang: [
+            { term: "la firme", meaningPt: "a verdade / falando sério (Chile)" },
+            { term: "piscola", meaningPt: "drink chileno de pisco com refrigerante de cola" },
+          ],
+          replies: [
+            "¡Qué lindo! Un café ahora y la piscola después.",
+            "Me gusta cuando me hablan así, tan sincero.",
+            "Conversamos tranquilos entonces, cuéntame de ti.",
+          ],
+        },
+      },
+      "bem-humorado": {
+        feminino: {
+          scenarioTitle: "Flerte bem-humorado em Barrio Italia",
+          scenarioGoal: "Brincar com gírias chilenas como 'jotear' e 'cachai'.",
+          es: "¡Hola po! Te voy a jotear súper mal, aviso al tiro: me dijiste hola con la mirada o solo necesitabas ver si el café estaba rico, ¿cachai?",
+          pt: "Oi! Vou flertar péssimo, aviso logo: você me deu oi com o olhar ou só queria ver se o café estava bom, entendeu?",
+          slang: [
+            { term: "jotear", meaningPt: "flertar / dar em cima (Chile)" },
+            { term: "cachai", meaningPt: "entendeu? / saca?" },
+          ],
+          replies: [
+            "¡Jaja, para ser mal joteo estuvo bastante bacán!",
+            "Sí po, cachai perfecto. El café estaba rico y la vista mejor.",
+            "A ver si mejoras en el segundo intento.",
+          ],
+        },
+        masculino: {
+          scenarioTitle: "Flerte bem-humorado em Barrio Italia",
+          scenarioGoal: "Brincar com gírias chilenas como 'jotear' e 'cachai'.",
+          es: "¡Hola po! Mis amigos me apostaron que no era capaz de venir a jotear contigo sin ponerme nervioso. ¿Me das una mano y me sonreís un poquito?",
+          pt: "Oi! Meus amigos apostaram que eu não era capaz de vir flertar com você sem ficar nervoso. Me dá uma força e sorri um pouquinho?",
+          slang: [
+            { term: "jotear", meaningPt: "flertar / paquerar (Chile)" },
+            { term: "dar una mano", meaningPt: "dar uma força / ajudar" },
+          ],
+          replies: [
+            "¡Jaja, toma tu sonrisa! Ya ganaste la apuesta.",
+            "Qué divertido eres, siéntate conmigo al tiro.",
+            "Ahora me debes una historia buena por ayudarte.",
+          ],
+        },
+      },
+      direto: {
+        feminino: {
+          scenarioTitle: "Flerte direto em Barrio Italia",
+          scenarioGoal: "Ser direta e descontraída usando expressões chilenas.",
+          es: "¡Hola! Sin vueltas po: me tincaste demasiado y no quería quedarme mirando. ¿Salimos a tomar algo juntos ahora o intercambiamos contacto?",
+          pt: "Oi! Sem enrolação: me interessei demais por você e não queria ficar só olhando. Saímos para tomar algo juntos agora ou trocamos contato?",
+          slang: [
+            { term: "sin vueltas", meaningPt: "sem enrolação, direto" },
+            { term: "me tincaste", meaningPt: "gostei de você / me interessei" },
+          ],
+          replies: [
+            "¡Qué bacán tu actitud! Vamos a tomar algo al tiro.",
+            "Me gusta la gente directa. Toma mi número.",
+            "Perfecto, caminemos por Barrio Italia un rato.",
+          ],
+        },
+        masculino: {
+          scenarioTitle: "Flerte direto em Barrio Italia",
+          scenarioGoal: "Ser direto e descontraído usando expressões chilenas.",
+          es: "¡Hola! Te hablo la firme: me encantas, tienes mucha onda. ¿Te tinca que nos juntemos a tomar una copa y ver si hay química?",
+          pt: "Oi! Te falo a verdade: adorei você, tem muito estilo. Topa nos encontrarmos para uma taça e ver se rola química?",
+          slang: [
+            { term: "¿te tinca?", meaningPt: "você topa? / acha uma boa? (Chile)" },
+            { term: "la firme", meaningPt: "a verdade, falando direto" },
+          ],
+          replies: [
+            "¡Sí po, me tinca totalmente!",
+            "Gracias por la sinceridad, vamos por esa copa.",
+            "Buena química ya hay con ese saludo.",
+          ],
+        },
+      },
+    },
+  },
+  pe: {
+    neighborhood: "Barranco, Lima",
+    feminino: { name: "Alessia", role: "Artista plástica" },
+    masculino: { name: "Rodrigo", role: "Barista e músico" },
+    vibes: {
+      romantico: {
+        feminino: {
+          scenarioTitle: "Flerte romântico em Barranco",
+          scenarioGoal: "Elogiar com delicadeza e charme peruano perto do mar.",
+          es: "¡Hola! Qué paja coincidir contigo en Barranco. No es por florear, pero tienes una sonrisa tan linda que hasta la brisa de Lima se siente más cálida. ¿Brindamos un ratito?",
+          pt: "Oi! Que legal coincidir com você em Barranco. Não é por xavecar, mas você tem um sorriso tão lindo que até a brisa de Lima parece mais quente. Brindamos um pouco?",
+          slang: [
+            { term: "florear", meaningPt: "xavecar / flertar com charme (Peru)" },
+            { term: "qué paja", meaningPt: "que legal / que demais (Peru)" },
+          ],
+          replies: [
+            "¡Qué buen floreo! Claro que brindo contigo.",
+            "Gracias, tú también tienes una vibra bien bonita.",
+            "Me encanta caminar por Barranco al atardecer.",
+          ],
+        },
+        masculino: {
+          scenarioTitle: "Flerte romântico em Barranco",
+          scenarioGoal: "Elogiar com delicadeza e charme peruano perto do mar.",
+          es: "¡Hola! Prometo no florear de más, pero me quedé encantado con tu mirada desde hace rato. ¿Te animas a compartir una copa mirando las luces de Barranco?",
+          pt: "Oi! Prometo não xavecar demais, mas fiquei encantado com seu olhar faz um tempo. Topa dividir uma taça olhando as luzes de Barranco?",
+          slang: [
+            { term: "florear", meaningPt: "jogar charme / elogiar demais (Peru)" },
+            { term: "¿te animas?", meaningPt: "você anima? / topa?" },
+          ],
+          replies: [
+            "Me animo totalmente, suena un plan bien paja.",
+            "Si ese es tu floreo suave, me encanta.",
+            "¿Qué recomiendas pedir para brindar aquí?",
+          ],
+        },
+      },
+      "bem-humorado": {
+        feminino: {
+          scenarioTitle: "Flerte bem-humorado em Barranco",
+          scenarioGoal: "Brincar com 'floreo' e manter uma conversa leve e divertida.",
+          es: "¡Hola! Hoy salí con ganas de gilear con estilo, pero se me olvidó el guion en casa. ¿Me ayudas a improvisar con una chela bien helada?",
+          pt: "Oi! Hoje saí com vontade de flertar com estilo, mas esqueci o roteiro em casa. Me ajuda a improvisar com uma cerveja bem gelada?",
+          slang: [
+            { term: "gilear", meaningPt: "paquerar / xavecar (Peru)" },
+            { term: "chela", meaningPt: "cerveja (Peru)" },
+          ],
+          replies: [
+            "¡Jaja, me encantó tu sinceridad! Pide esas chelas.",
+            "Improvisando siempre sale mejor el floreo.",
+            "A ver si después te acuerdas del guion.",
+          ],
+        },
+        masculino: {
+          scenarioTitle: "Flerte bem-humorado em Barranco",
+          scenarioGoal: "Brincar com 'floreo' e manter uma conversa leve e divertida.",
+          es: "¡Hola! Pregunta rápida antes de empezar a florearte: ¿eres más de pisco sour o de chela? Es información súper seria para ver qué invito.",
+          pt: "Oi! Pergunta rápida antes de eu começar a xavecar você: prefere pisco sour ou cerveja? É informação super séria para saber o que eu peço.",
+          slang: [
+            { term: "florear", meaningPt: "xavecar / fazer charme (Peru)" },
+            { term: "chela", meaningPt: "cerveja" },
+          ],
+          replies: [
+            "¡Pisco sour toda la vida! Ya pasaste la prueba.",
+            "Jaja, qué buena entrada. Una chela bien fría me sirve.",
+            "Si también sabes dónde hay buen ceviche, ya ganaste.",
+          ],
+        },
+      },
+      direto: {
+        feminino: {
+          scenarioTitle: "Flerte direto em Barranco",
+          scenarioGoal: "Ser direta com educação e simpatia peruana.",
+          es: "¡Hola! Te lo digo súper claro: me gustaste un montón y quiero conocerte. ¿Nos sentamos juntos un rato o cambiamos de bar ahora?",
+          pt: "Oi! Te falo super claro: gostei muito de você e quero te conhecer. Sentamos juntos um pouco ou mudamos de bar agora?",
+          slang: [
+            { term: "un montón", meaningPt: "muito / demais" },
+            { term: "qué paja", meaningPt: "que legal / demais" },
+          ],
+          replies: [
+            "¡Qué paja tu seguridad! Nos quedamos aquí primero.",
+            "Me encanta cuando hablan así de claro.",
+            "Vamos por un pisco sour y seguimos conversando.",
+          ],
+        },
+        masculino: {
+          scenarioTitle: "Flerte direto em Barranco",
+          scenarioGoal: "Ser direto com educação e simpatia peruana.",
+          es: "¡Hola! Sin floreo y directo al punto: tienes una vibra increíble y me gustaría invitarte a salir. ¿Empezamos hoy con un trago?",
+          pt: "Oi! Sem xaveco e direto ao ponto: você tem uma energia incrível e eu gostaria de te convidar para sair. Começamos hoje com um drink?",
+          slang: [
+            { term: "sin floreo", meaningPt: "sem enrolação / sem xaveco falso (Peru)" },
+            { term: "vibra", meaningPt: "energia / astral" },
+          ],
+          replies: [
+            "¡De una vez! Me cae bien la gente sin floreo.",
+            "Acepto el trago hoy y vemos cómo fluye.",
+            "Gracias por venir a saludarme, ¿cómo te llamas?",
+          ],
+        },
+      },
+    },
+  },
+};
+
+export function buildFlirtPersona(
+  country: CountryProfile,
+  gender: FlirtGender,
+  vibe: FlirtVibe
+): NativePersona {
+  const profile = FLIRT_PROFILES[country.id];
+  const person = profile[gender];
+  const copy = profile.vibes[vibe][gender];
+  return {
+    id: `${country.id}-scn-flerte-${gender}-${vibe}`,
+    name: person.name,
+    role: person.role,
+    neighborhood: profile.neighborhood,
+    scenarioTitle: copy.scenarioTitle,
+    scenarioGoal: copy.scenarioGoal,
+    openingEs: copy.es,
+    openingPt: copy.pt,
+    openingSlang: copy.slang,
+    starterReplies: copy.replies,
+  };
+}

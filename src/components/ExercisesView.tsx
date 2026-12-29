@@ -19,7 +19,12 @@ import type {
   StudyLevel,
 } from "../types";
 import { gradeExerciseAnswer, type GradeResult } from "../utils/learning";
-import type { QuizBestScore, QuizSummary } from "../utils/quiz";
+import type {
+  QuizBestScore,
+  QuizChallengeMode,
+  QuizSummary,
+  QuizTopic,
+} from "../utils/quiz";
 import { speakSpanish } from "../utils/speech";
 import { getCountryTheme } from "../utils/themes";
 import { CountryFlag } from "./CountryFlag";
@@ -34,10 +39,14 @@ interface ExercisesViewProps {
   savedPhrases: SavedPhrase[];
   mode: "daily" | "quiz";
   quizScope: "country" | "mixed";
+  quizTopic: QuizTopic;
+  quizChallengeMode: QuizChallengeMode;
   bestQuizScore?: QuizBestScore;
   bestMixedQuizScore?: QuizBestScore;
   onChangeMode: (mode: "daily" | "quiz") => void;
   onChangeQuizScope: (scope: "country" | "mixed") => void;
+  onChangeQuizTopic: (topic: QuizTopic) => void;
+  onChangeQuizChallengeMode: (mode: QuizChallengeMode) => void;
   onSelectCountry: (id: CountryId) => void;
   onCompleteExercise: (exerciseId: string, xp: number) => void;
   onRecordQuizResult: (
@@ -69,10 +78,14 @@ export function ExercisesView({
   savedPhrases,
   mode,
   quizScope,
+  quizTopic,
+  quizChallengeMode,
   bestQuizScore,
   bestMixedQuizScore,
   onChangeMode,
   onChangeQuizScope,
+  onChangeQuizTopic,
+  onChangeQuizChallengeMode,
   onSelectCountry,
   onCompleteExercise,
   onRecordQuizResult,
@@ -298,7 +311,11 @@ export function ExercisesView({
           countries={countries}
           selectedCountry={selectedCountry}
           scope={quizScope}
+          topic={quizTopic}
+          challengeMode={quizChallengeMode}
           onChangeScope={onChangeQuizScope}
+          onChangeTopic={onChangeQuizTopic}
+          onChangeChallengeMode={onChangeQuizChallengeMode}
           bestScore={bestQuizScore}
           bestMixedScore={bestMixedQuizScore}
           savedPhrases={savedPhrases}

@@ -1,12 +1,17 @@
+import { SLANG_COMPARATOR, type ComparatorCategory } from "../data/slangComparator";
 import type { CountryId, CountryProfile } from "../types";
+
+export type QuizTopic = ComparatorCategory;
+export type QuizChallengeMode = "classic" | "listening";
 
 export interface QuizQuestion {
   id: string;
   countryId?: CountryId;
   countryName?: string;
   term: string;
-  direction: "term-to-meaning" | "meaning-to-term";
+  direction: "term-to-meaning" | "meaning-to-term" | "audio-to-meaning";
   prompt: string;
+  audioText?: string;
   context: string;
   options: string[];
   correctAnswer: string;
@@ -40,6 +45,15 @@ export interface QuizSummary {
   label: string;
 }
 
+interface PoolCandidate {
+  id: string;
+  country: CountryProfile;
+  term: string;
+  meaningPt: string;
+  exampleEs: string;
+  category: string;
+}
+
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -67,108 +81,88 @@ function prepEm(country: CountryProfile): string {
   return `na ${country.name}`;
 }
 
-export function buildSlangQuizQuestions(
-  country: CountryProfile,
-  allCountries: CountryProfile[],
-  maxQuestions: number = 6,
-  seed: number = Date.now()
-): QuizQuestion[] {
-  const rng = mulberry32(seed);
-  const em = prepEm(country);
+function buildQuestionFromCandidate(params: {
+  idPrefix: string;
+  item: PoolCandidate;
+  idx: number;
+  distractorMeanings: string[];
+  distractorTerms: string[];
+  challengeMode: QuizChallengeMode;
+  rng: () => number;
+}): QuizQuestion {
+  const { idPrefix, item, idx, distractorMeanings, distractorTerms, challengeMode, rng } = params;
+  const em = prepEm(item.country);
 
-  const pool = [
-    ...country.expressions.map((exp) => ({
-      id: exp.id,
-      term: exp.term,
-      meaningPt: exp.meaningPt,
-      exampleEs: exp.exampleEs,
-      category: exp.category,
-    })),
-    ...country.falseFriends.map((ff) => ({
-      id: ff.id,
-      term: ff.spanish,
-      meaningPt: ff.realMeaningPt,
-      exampleEs: ff.exampleEs,
-      category: "Falso cognato",
-    })),
-  ];
-
-  const otherPool = allCountries
-    .filter((c) => c.id !== country.id)
-    .flatMap((c) =>
-      c.expressions.map((exp) => ({
-        term: exp.term,
-        meaningPt: exp.meaningPt,
-      }))
-    );
-
-  const selected = shuffleWithRng(pool, rng).slice(0, Math.min(maxQuestions, pool.length));
-
-  return selected.map((item, idx) => {
-    const direction: QuizQuestion["direction"] =
-      idx % 2 === 0 ? "term-to-meaning" : "meaning-to-term";
-
-    if (direction === "term-to-meaning") {
-      const sameCountryMeanings = pool
-        .filter((p) => p.id !== item.id && p.meaningPt !== item.meaningPt)
-        .map((p) => p.meaningPt);
-      const otherMeanings = otherPool
-        .filter((p) => p.meaningPt !== item.meaningPt)
-        .map((p) => p.meaningPt);
-      const distractors = Array.from(
-        new Set([...shuffleWithRng(sameCountryMeanings, rng), ...shuffleWithRng(otherMeanings, rng)])
-      ).slice(0, 3);
-
-      return {
-        id: `quiz-${country.id}-${item.id}-${idx}`,
-        countryId: country.id,
-        countryName: country.name,
-        term: item.term,
-        direction,
-        prompt: `O que significa "${item.term}" ${em}?`,
-        context: item.category,
-        options: shuffleWithRng([item.meaningPt, ...distractors], rng),
-        correctAnswer: item.meaningPt,
-        exampleEs: item.exampleEs,
-        meaningPt: item.meaningPt,
-        category: item.category,
-      };
-    }
-
-    const sameCountryTerms = pool
-      .filter((p) => p.id !== item.id && p.term !== item.term)
-      .map((p) => p.term);
-    const otherTerms = otherPool
-      .filter((p) => p.term !== item.term)
-      .map((p) => p.term);
+  if (challengeMode === "listening") {
     const distractors = Array.from(
-      new Set([...shuffleWithRng(sameCountryTerms, rng), ...shuffleWithRng(otherTerms, rng)])
+      new Set(shuffleWithRng(distractorMeanings.filter((m) => m !== item.meaningPt), rng))
     ).slice(0, 3);
 
     return {
-      id: `quiz-${country.id}-${item.id}-${idx}`,
-      countryId: country.id,
-      countryName: country.name,
+      id: `${idPrefix}-${item.country.id}-${item.id}-${idx}`,
+      countryId: item.country.id,
+      countryName: item.country.name,
       term: item.term,
-      direction,
-      prompt: `Qual expressão ${em} significa "${item.meaningPt}"?`,
+      direction: "audio-to-meaning",
+      prompt: `Ouça a expressão ${em} e escolha o significado:`,
+      audioText: item.term,
       context: item.category,
-      options: shuffleWithRng([item.term, ...distractors], rng),
-      correctAnswer: item.term,
+      options: shuffleWithRng([item.meaningPt, ...distractors], rng),
+      correctAnswer: item.meaningPt,
       exampleEs: item.exampleEs,
       meaningPt: item.meaningPt,
       category: item.category,
     };
-  });
+  }
+
+  const direction: QuizQuestion["direction"] =
+    idx % 2 === 0 ? "term-to-meaning" : "meaning-to-term";
+
+  if (direction === "term-to-meaning") {
+    const distractors = Array.from(
+      new Set(shuffleWithRng(distractorMeanings.filter((m) => m !== item.meaningPt), rng))
+    ).slice(0, 3);
+
+    return {
+      id: `${idPrefix}-${item.country.id}-${item.id}-${idx}`,
+      countryId: item.country.id,
+      countryName: item.country.name,
+      term: item.term,
+      direction,
+      prompt: `O que significa "${item.term}" ${em}?`,
+      audioText: item.term,
+      context: item.category,
+      options: shuffleWithRng([item.meaningPt, ...distractors], rng),
+      correctAnswer: item.meaningPt,
+      exampleEs: item.exampleEs,
+      meaningPt: item.meaningPt,
+      category: item.category,
+    };
+  }
+
+  const distractors = Array.from(
+    new Set(shuffleWithRng(distractorTerms.filter((t) => t !== item.term), rng))
+  ).slice(0, 3);
+
+  return {
+    id: `${idPrefix}-${item.country.id}-${item.id}-${idx}`,
+    countryId: item.country.id,
+    countryName: item.country.name,
+    term: item.term,
+    direction,
+    prompt: `Qual expressão ${em} significa "${item.meaningPt}"?`,
+    audioText: item.term,
+    context: item.category,
+    options: shuffleWithRng([item.term, ...distractors], rng),
+    correctAnswer: item.term,
+    exampleEs: item.exampleEs,
+    meaningPt: item.meaningPt,
+    category: item.category,
+  };
 }
 
-export function buildMixedSlangQuizQuestions(
-  allCountries: CountryProfile[],
-  maxQuestions: number = 6,
-  seed: number = Date.now()
-): QuizQuestion[] {
-  const rng = mulberry32(seed);
-  const fullPool = allCountries.flatMap((country) => [
+function collectFullPool(allCountries: CountryProfile[]): PoolCandidate[] {
+  const fromCountries = allCountries.flatMap((country) => [
     ...country.expressions.map((exp) => ({
       id: exp.id,
       country,
@@ -187,8 +181,89 @@ export function buildMixedSlangQuizQuestions(
     })),
   ]);
 
+  const fromComparator = SLANG_COMPARATOR.flatMap((entry) =>
+    allCountries.map((country) => ({
+      id: `${entry.id}-${country.id}`,
+      country,
+      term: entry.terms[country.id].term,
+      meaningPt: entry.conceptPt,
+      exampleEs: entry.terms[country.id].exampleEs,
+      category: entry.category,
+    }))
+  );
+
+  return [...fromCountries, ...fromComparator];
+}
+
+export function buildSlangQuizQuestions(
+  country: CountryProfile,
+  allCountries: CountryProfile[],
+  maxQuestions: number = 6,
+  seed: number = Date.now(),
+  challengeMode: QuizChallengeMode = "classic"
+): QuizQuestion[] {
+  const rng = mulberry32(seed);
+
+  const pool: PoolCandidate[] = [
+    ...country.expressions.map((exp) => ({
+      id: exp.id,
+      country,
+      term: exp.term,
+      meaningPt: exp.meaningPt,
+      exampleEs: exp.exampleEs,
+      category: exp.category,
+    })),
+    ...country.falseFriends.map((ff) => ({
+      id: ff.id,
+      country,
+      term: ff.spanish,
+      meaningPt: ff.realMeaningPt,
+      exampleEs: ff.exampleEs,
+      category: "Falso cognato",
+    })),
+  ];
+
+  const otherPool = allCountries
+    .filter((c) => c.id !== country.id)
+    .flatMap((c) =>
+      c.expressions.map((exp) => ({
+        term: exp.term,
+        meaningPt: exp.meaningPt,
+      }))
+    );
+
+  const selected = shuffleWithRng(pool, rng).slice(0, Math.min(maxQuestions, pool.length));
+
+  return selected.map((item, idx) =>
+    buildQuestionFromCandidate({
+      idPrefix: "quiz",
+      item,
+      idx,
+      distractorMeanings: [
+        ...pool.filter((p) => p.id !== item.id).map((p) => p.meaningPt),
+        ...otherPool.map((p) => p.meaningPt),
+      ],
+      distractorTerms: [
+        ...pool.filter((p) => p.id !== item.id).map((p) => p.term),
+        ...otherPool.map((p) => p.term),
+      ],
+      challengeMode,
+      rng,
+    })
+  );
+}
+
+export function buildMixedSlangQuizQuestions(
+  allCountries: CountryProfile[],
+  maxQuestions: number = 6,
+  seed: number = Date.now(),
+  challengeMode: QuizChallengeMode = "classic"
+): QuizQuestion[] {
+  const rng = mulberry32(seed);
+  const fullPool = collectFullPool(allCountries);
+
   // Pick 1 expression from each shuffled country first so all 6 regions appear
-  const picked: typeof fullPool = [];
+  const picked: PoolCandidate[] = [];
   const usedIds = new Set<string>();
   const shuffledCountries = shuffleWithRng(allCountries, rng);
 
@@ -212,65 +287,84 @@ export function buildMixedSlangQuizQuestions(
     picked.push(...remaining.slice(0, maxQuestions - picked.length));
   }
 
-  return shuffleWithRng(picked, rng).map((item, idx) => {
-    const em = prepEm(item.country);
-    const direction: QuizQuestion["direction"] =
-      idx % 2 === 0 ? "term-to-meaning" : "meaning-to-term";
+  return shuffleWithRng(picked, rng).map((item, idx) =>
+    buildQuestionFromCandidate({
+      idPrefix: "quiz-mixed",
+      item,
+      idx,
+      distractorMeanings: fullPool.filter((p) => p.id !== item.id).map((p) => p.meaningPt),
+      distractorTerms: fullPool.filter((p) => p.id !== item.id).map((p) => p.term),
+      challengeMode,
+      rng,
+    })
+  );
+}
 
-    if (direction === "term-to-meaning") {
-      const distractors = Array.from(
-        new Set(
-          shuffleWithRng(
-            fullPool
-              .filter((p) => p.id !== item.id && p.meaningPt !== item.meaningPt)
-              .map((p) => p.meaningPt),
-            rng
-          )
-        )
-      ).slice(0, 3);
+export function buildThemedQuizQuestions(
+  allCountries: CountryProfile[],
+  topic: QuizTopic,
+  scopeCountry: CountryProfile | null,
+  maxQuestions: number = 6,
+  seed: number = Date.now(),
+  challengeMode: QuizChallengeMode = "classic"
+): QuizQuestion[] {
+  if (topic === "Todas") {
+    return scopeCountry
+      ? buildSlangQuizQuestions(scopeCountry, allCountries, maxQuestions, seed, challengeMode)
+      : buildMixedSlangQuizQuestions(allCountries, maxQuestions, seed, challengeMode);
+  }
 
-      return {
-        id: `quiz-mixed-${item.country.id}-${item.id}-${idx}`,
-        countryId: item.country.id,
-        countryName: item.country.name,
-        term: item.term,
-        direction,
-        prompt: `O que significa "${item.term}" ${em}?`,
-        context: item.category,
-        options: shuffleWithRng([item.meaningPt, ...distractors], rng),
-        correctAnswer: item.meaningPt,
-        exampleEs: item.exampleEs,
-        meaningPt: item.meaningPt,
-        category: item.category,
-      };
+  const rng = mulberry32(seed);
+  const fullPool = collectFullPool(allCountries);
+  const topicPool = fullPool.filter(
+    (p) => p.category === topic && (!scopeCountry || p.country.id === scopeCountry.id)
+  );
+
+  // Deduplicate exact term+meaning pairs
+  const uniqueMap = new Map<string, PoolCandidate>();
+  for (const item of shuffleWithRng(topicPool, rng)) {
+    const key = `${item.country.id}:${item.term.toLowerCase()}`;
+    if (!uniqueMap.has(key)) uniqueMap.set(key, item);
+  }
+  const deduped = Array.from(uniqueMap.values());
+
+  // For mixed themed quizzes, ensure broad country coverage
+  const picked: PoolCandidate[] = [];
+  const usedIds = new Set<string>();
+
+  if (!scopeCountry) {
+    for (const country of shuffleWithRng(allCountries, rng)) {
+      if (picked.length >= maxQuestions) break;
+      const cand = deduped.find((p) => p.country.id === country.id && !usedIds.has(p.id));
+      if (cand) {
+        picked.push(cand);
+        usedIds.add(cand.id);
+      }
     }
+  }
 
-    const distractors = Array.from(
-      new Set(
-        shuffleWithRng(
-          fullPool
-            .filter((p) => p.id !== item.id && p.term !== item.term)
-            .map((p) => p.term),
-          rng
-        )
-      )
-    ).slice(0, 3);
+  for (const cand of deduped) {
+    if (picked.length >= maxQuestions) break;
+    if (!usedIds.has(cand.id)) {
+      picked.push(cand);
+      usedIds.add(cand.id);
+    }
+  }
 
-    return {
-      id: `quiz-mixed-${item.country.id}-${item.id}-${idx}`,
-      countryId: item.country.id,
-      countryName: item.country.name,
-      term: item.term,
-      direction,
-      prompt: `Qual expressão ${em} significa "${item.meaningPt}"?`,
-      context: item.category,
-      options: shuffleWithRng([item.term, ...distractors], rng),
-      correctAnswer: item.term,
-      exampleEs: item.exampleEs,
-      meaningPt: item.meaningPt,
-      category: item.category,
-    };
-  });
+  const meaningPool = fullPool.map((p) => p.meaningPt);
+  const termPool = fullPool.map((p) => p.term);
+
+  return shuffleWithRng(picked, rng).map((item, idx) =>
+    buildQuestionFromCandidate({
+      idPrefix: `quiz-topic-${topic.toLowerCase()}`,
+      item,
+      idx,
+      distractorMeanings: meaningPool,
+      distractorTerms: termPool,
+      challengeMode,
+      rng,
+    })
+  );
 }
 
 export function scoreQuizRound(

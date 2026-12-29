@@ -11,11 +11,12 @@ interface SlangComparatorSectionProps {
   selectedCountryId: CountryId;
   savedPhrases: SavedPhrase[];
   onToggleSavePhrase: (phrase: Omit<SavedPhrase, "mastered" | "savedAt">) => void;
-  onStartMixedQuiz: () => void;
+  onStartMixedQuiz: (topic?: ComparatorCategory) => void;
 }
 
 const CATEGORIES: ComparatorCategory[] = [
   "Todas",
+  "Flerte",
   "Gíria",
   "Cotidiano",
   "Transporte",
@@ -71,10 +72,12 @@ export function SlangComparatorSection({
 
         <button
           type="button"
-          onClick={onStartMixedQuiz}
+          onClick={() => onStartMixedQuiz(category)}
           className="inline-flex w-fit items-center gap-2 rounded-2xl bg-[#1E293B] px-5 py-2.5 text-xs font-bold text-white shadow-[0_3px_0_0_#0F172A] whitespace-nowrap transition-all hover:bg-[#334155] active:translate-y-[1px]"
         >
-          <span>Testar no quiz misto</span>
+          <span>
+            {category === "Todas" ? "Testar no quiz misto" : `Quiz só de ${category}`}
+          </span>
         </button>
       </div>
 

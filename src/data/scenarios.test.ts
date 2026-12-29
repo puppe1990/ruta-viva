@@ -1,7 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { COUNTRIES } from "./countries";
-import { buildCustomScenarioPersona, EXTRA_SCENARIOS } from "./scenarios";
+import {
+  buildCustomScenarioPersona,
+  buildFlirtPersona,
+  EXTRA_SCENARIOS,
+  type FlirtGender,
+  type FlirtVibe,
+} from "./scenarios";
 
 test("EXTRA_SCENARIOS includes the Flerte scenario for all 6 countries", () => {
   const flerte = EXTRA_SCENARIOS.find((s) => s.id === "flerte");
@@ -52,6 +58,35 @@ test("Flerte scenario keeps Bogotá neighborhood accurate and uses distinct loca
       `Expected ${personaId} slang notes to include "${termPart}", got "${allSlang}"`
     );
   }
+});
+
+test("buildFlirtPersona builds distinct gender and vibe personas for all 6 countries", () => {
+  const genders: FlirtGender[] = ["feminino", "masculino"];
+  const vibes: FlirtVibe[] = ["romantico", "bem-humorado", "direto"];
+  const ids = new Set<string>();
+
+  for (const country of COUNTRIES) {
+    const fem = buildFlirtPersona(country, "feminino", "romantico");
+    const masc = buildFlirtPersona(country, "masculino", "romantico");
+    assert.notEqual(fem.name, masc.name, `Expected distinct names by gender for ${country.id}`);
+
+    const openings = new Set<string>();
+    for (const gender of genders) {
+      for (const vibe of vibes) {
+        const persona = buildFlirtPersona(country, gender, vibe);
+        assert.equal(persona.id, `${country.id}-scn-flerte-${gender}-${vibe}`);
+        assert.equal(ids.has(persona.id), false);
+        ids.add(persona.id);
+        assert.ok(persona.openingEs.trim().length > 20);
+        assert.ok(persona.openingPt.trim().length > 20);
+        assert.ok(persona.openingSlang.length >= 2);
+        assert.ok(persona.starterReplies.length >= 3);
+        if (gender === "feminino") openings.add(persona.openingEs);
+      }
+    }
+    assert.equal(openings.size, 3, `Expected 3 distinct vibe openings for ${country.id}`);
+  }
+  assert.equal(ids.size, 36);
 });
 
 test("All EXTRA_SCENARIOS build valid localized personas for every country", () => {

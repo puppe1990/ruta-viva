@@ -20,7 +20,12 @@ import {
   toggleSavedPhrase,
 } from "./utils/learning";
 import { computePassportEntries, summarizePassport } from "./utils/passport";
-import type { QuizBestScore, QuizSummary } from "./utils/quiz";
+import type {
+  QuizBestScore,
+  QuizChallengeMode,
+  QuizSummary,
+  QuizTopic,
+} from "./utils/quiz";
 import { TopBar } from "./components/TopBar";
 import { CountriesView } from "./components/CountriesView";
 import { ExercisesView } from "./components/ExercisesView";
@@ -48,6 +53,8 @@ export default function App() {
   const [activeView, setActiveView] = useState<AppView>("paises");
   const [exerciseMode, setExerciseMode] = useState<"daily" | "quiz">("daily");
   const [quizScope, setQuizScope] = useState<"country" | "mixed">("country");
+  const [quizTopic, setQuizTopic] = useState<QuizTopic>("Todas");
+  const [quizChallengeMode, setQuizChallengeMode] = useState<QuizChallengeMode>("classic");
   const [tutorDrawerOpen, setTutorDrawerOpen] = useState(false);
   const [pendingTutorQuestion, setPendingTutorQuestion] = useState<string | null>(null);
 
@@ -220,12 +227,14 @@ export default function App() {
 
   const handleStartQuickQuiz = () => {
     setQuizScope("country");
+    setQuizTopic("Todas");
     setExerciseMode("quiz");
     setActiveView("exercicios");
   };
 
-  const handleStartMixedQuiz = () => {
+  const handleStartMixedQuiz = (topic?: QuizTopic) => {
     setQuizScope("mixed");
+    setQuizTopic(topic ?? "Todas");
     setExerciseMode("quiz");
     setActiveView("exercicios");
   };
@@ -321,10 +330,14 @@ export default function App() {
             savedPhrases={state.savedPhrases}
             mode={exerciseMode}
             quizScope={quizScope}
+            quizTopic={quizTopic}
+            quizChallengeMode={quizChallengeMode}
             bestQuizScore={bestQuizScores[selectedCountry.id]}
             bestMixedQuizScore={bestQuizScores.mixed}
             onChangeMode={setExerciseMode}
             onChangeQuizScope={setQuizScope}
+            onChangeQuizTopic={setQuizTopic}
+            onChangeQuizChallengeMode={setQuizChallengeMode}
             onSelectCountry={handleSelectCountry}
             onCompleteExercise={handleCompleteExercise}
             onRecordQuizResult={handleRecordQuizResult}
