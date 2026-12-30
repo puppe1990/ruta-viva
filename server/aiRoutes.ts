@@ -1,13 +1,17 @@
 import type express from 'express'
 import type { Request, Response } from 'express'
-import { GoogleGenAI } from '@google/genai'
+import type { GoogleGenAI } from '@google/genai'
 import {
   buildFlirtSystemInstruction,
   FLIRT_TONES,
   normalizeFlirtSuggestions,
 } from './flirtPrompt.ts'
-
-const MODEL = 'gemini-helium'
+import {
+  createGeminiClient,
+  createInteractionWithFallback,
+  GEMINI_REQUEST_TIMEOUT_MS,
+  getGeminiErrorInfo,
+} from './gemini.ts'
 
 interface ChatMessageInput {
   role: 'user' | 'assistant'
@@ -56,18 +60,12 @@ let aiClient: GoogleGenAI | null = null
 
 function getAiClient(): GoogleGenAI {
   if (!aiClient) {
-    aiClient = new GoogleGenAI({
-      apiKey: process.env.GEMINI_API_KEY,
-      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
-    })
+    aiClient = createGeminiClient(process.env.GEMINI_API_KEY)
   }
   return aiClient
 }
 
 function getApiErrorInfo(err: unknown): { status: number; message: string } {
-  const raw = err instanceof Error ? err.message : String(err)
-  const lower = raw.toLowerCase()
-
   if (!process.env.GEMINI_API_KEY) {
     return {
       status: 503,
@@ -75,28 +73,7 @@ function getApiErrorInfo(err: unknown): { status: number; message: string } {
         'A chave GEMINI_API_KEY não está configurada no ambiente. Verifique o painel Settings > Secrets.',
     }
   }
-  if (lower.includes('429') || lower.includes('resource_exhausted') || lower.includes('quota')) {
-    return {
-      status: 429,
-      message:
-        'Limite de requisições atingido temporariamente. Aguarde alguns instantes e tente novamente.',
-    }
-  }
-  if (
-    lower.includes('403') ||
-    lower.includes('permission_denied') ||
-    lower.includes('api_key_invalid')
-  ) {
-    return {
-      status: 403,
-      message:
-        'Não foi possível validar a chave de API. Confira a configuração em Settings > Secrets.',
-    }
-  }
-  return {
-    status: 500,
-    message: 'Não foi possível obter uma resposta do serviço agora. Tente novamente em instantes.',
-  }
+  return getGeminiErrorInfo(err)
 }
 
 function sanitizeText(value: unknown, maxLen: number): string {
@@ -187,14 +164,16 @@ export function registerAiRoutes(app: express.Express): void {
     })
 
     try {
-      const stream = await getAiClient().interactions.create({
-        model: MODEL,
-        input: buildConversationInput(history, message),
-        system_instruction: systemInstruction,
-        generation_config: { thinking_level: 'low' },
-        stream: true,
-        store: false,
-      })
+      const stream = await createInteractionWithFallback((model) =>
+        getAiClient().interactions.create({
+          model,
+          input: buildConversationInput(history, message),
+          system_instruction: systemInstruction,
+          generation_config: { thinking_level: 'low' },
+          stream: true,
+          store: false,
+        }),
+      )
 
       for await (const event of stream) {
         if (closed) break
@@ -256,41 +235,52 @@ export function registerAiRoutes(app: express.Express): void {
     ].join('\n')
 
     try {
-      const interaction = await getAiClient().interactions.create({
-        model: MODEL,
-        input: buildConversationInput(history, message),
-        system_instruction: systemInstruction,
-        generation_config: { thinking_level: 'low' },
-        store: false,
-        response_format: {
-          type: 'text',
-          mime_type: 'application/json',
-          schema: {
-            type: 'object',
-            properties: {
-              reply: { type: 'string' },
-              translationPt: { type: 'string' },
-              slangNotes: {
-                type: 'array',
-                items: {
-                  type: 'object',
-                  properties: {
-                    term: { type: 'string' },
-                    meaningPt: { type: 'string' },
+      const interaction = await createInteractionWithFallback((model) =>
+        getAiClient().interactions.create(
+          {
+            model,
+            input: buildConversationInput(history, message),
+            system_instruction: systemInstruction,
+            generation_config: { thinking_level: 'low' },
+            store: false,
+            response_format: {
+              type: 'text',
+              mime_type: 'application/json',
+              schema: {
+                type: 'object',
+                properties: {
+                  reply: { type: 'string' },
+                  translationPt: { type: 'string' },
+                  slangNotes: {
+                    type: 'array',
+                    items: {
+                      type: 'object',
+                      properties: {
+                        term: { type: 'string' },
+                        meaningPt: { type: 'string' },
+                      },
+                      required: ['term', 'meaningPt'],
+                    },
                   },
-                  required: ['term', 'meaningPt'],
+                  suggestedReplies: {
+                    type: 'array',
+                    items: { type: 'string' },
+                  },
+                  feedbackPt: { type: 'string' },
                 },
+                required: [
+                  'reply',
+                  'translationPt',
+                  'slangNotes',
+                  'suggestedReplies',
+                  'feedbackPt',
+                ],
               },
-              suggestedReplies: {
-                type: 'array',
-                items: { type: 'string' },
-              },
-              feedbackPt: { type: 'string' },
             },
-            required: ['reply', 'translationPt', 'slangNotes', 'suggestedReplies', 'feedbackPt'],
           },
-        },
-      })
+          { timeout_ms: GEMINI_REQUEST_TIMEOUT_MS },
+        ),
+      )
 
       const jsonText = extractFirstJsonObject(interaction.output_text || '{}')
       const parsed = JSON.parse(jsonText) as {
@@ -341,38 +331,43 @@ export function registerAiRoutes(app: express.Express): void {
     const city = sanitizeText(body.city, 80) || 'Buenos Aires'
 
     try {
-      const interaction = await getAiClient().interactions.create({
-        model: MODEL,
-        input: `Frase em português que o aluno quer dizer para flertar: "${phrase}"`,
-        system_instruction: buildFlirtSystemInstruction({ countryName, dialect, city }),
-        generation_config: { thinking_level: 'low' },
-        store: false,
-        response_format: {
-          type: 'text',
-          mime_type: 'application/json',
-          schema: {
-            type: 'object',
-            properties: {
-              suggestions: {
-                type: 'array',
-                items: {
-                  type: 'object',
-                  properties: {
-                    tone: { type: 'string', enum: [...FLIRT_TONES] },
-                    spanish: { type: 'string' },
-                    pronunciationPt: { type: 'string' },
-                    meaningPt: { type: 'string' },
-                    tipPt: { type: 'string' },
+      const interaction = await createInteractionWithFallback((model) =>
+        getAiClient().interactions.create(
+          {
+            model,
+            input: `Frase em português que o aluno quer dizer para flertar: "${phrase}"`,
+            system_instruction: buildFlirtSystemInstruction({ countryName, dialect, city }),
+            generation_config: { thinking_level: 'low' },
+            store: false,
+            response_format: {
+              type: 'text',
+              mime_type: 'application/json',
+              schema: {
+                type: 'object',
+                properties: {
+                  suggestions: {
+                    type: 'array',
+                    items: {
+                      type: 'object',
+                      properties: {
+                        tone: { type: 'string', enum: [...FLIRT_TONES] },
+                        spanish: { type: 'string' },
+                        pronunciationPt: { type: 'string' },
+                        meaningPt: { type: 'string' },
+                        tipPt: { type: 'string' },
+                      },
+                      required: ['tone', 'spanish', 'pronunciationPt', 'meaningPt', 'tipPt'],
+                    },
                   },
-                  required: ['tone', 'spanish', 'pronunciationPt', 'meaningPt', 'tipPt'],
+                  warningPt: { type: 'string' },
                 },
+                required: ['suggestions', 'warningPt'],
               },
-              warningPt: { type: 'string' },
             },
-            required: ['suggestions', 'warningPt'],
           },
-        },
-      })
+          { timeout_ms: GEMINI_REQUEST_TIMEOUT_MS },
+        ),
+      )
 
       const jsonText = extractFirstJsonObject(interaction.output_text || '{}')
       const parsed = JSON.parse(jsonText) as unknown
@@ -425,47 +420,52 @@ export function registerAiRoutes(app: express.Express): void {
       .join('\n')
 
     try {
-      const interaction = await getAiClient().interactions.create({
-        model: MODEL,
-        input: `Gere 3 novos exercícios inéditos do dia para praticar espanhol de ${countryName}.`,
-        system_instruction: systemInstruction,
-        generation_config: { thinking_level: 'low' },
-        store: false,
-        response_format: {
-          type: 'text',
-          mime_type: 'application/json',
-          schema: {
-            type: 'object',
-            properties: {
-              exercises: {
-                type: 'array',
-                items: {
-                  type: 'object',
-                  properties: {
-                    kind: { type: 'string', enum: ['choice', 'false-friend'] },
-                    focusTerm: { type: 'string' },
-                    prompt: { type: 'string' },
-                    context: { type: 'string' },
-                    options: { type: 'array', items: { type: 'string' } },
-                    correctAnswer: { type: 'string' },
-                    explanationPt: { type: 'string' },
+      const interaction = await createInteractionWithFallback((model) =>
+        getAiClient().interactions.create(
+          {
+            model,
+            input: `Gere 3 novos exercícios inéditos do dia para praticar espanhol de ${countryName}.`,
+            system_instruction: systemInstruction,
+            generation_config: { thinking_level: 'low' },
+            store: false,
+            response_format: {
+              type: 'text',
+              mime_type: 'application/json',
+              schema: {
+                type: 'object',
+                properties: {
+                  exercises: {
+                    type: 'array',
+                    items: {
+                      type: 'object',
+                      properties: {
+                        kind: { type: 'string', enum: ['choice', 'false-friend'] },
+                        focusTerm: { type: 'string' },
+                        prompt: { type: 'string' },
+                        context: { type: 'string' },
+                        options: { type: 'array', items: { type: 'string' } },
+                        correctAnswer: { type: 'string' },
+                        explanationPt: { type: 'string' },
+                      },
+                      required: [
+                        'kind',
+                        'focusTerm',
+                        'prompt',
+                        'context',
+                        'options',
+                        'correctAnswer',
+                        'explanationPt',
+                      ],
+                    },
                   },
-                  required: [
-                    'kind',
-                    'focusTerm',
-                    'prompt',
-                    'context',
-                    'options',
-                    'correctAnswer',
-                    'explanationPt',
-                  ],
                 },
+                required: ['exercises'],
               },
             },
-            required: ['exercises'],
           },
-        },
-      })
+          { timeout_ms: GEMINI_REQUEST_TIMEOUT_MS },
+        ),
+      )
 
       const jsonText = extractFirstJsonObject(interaction.output_text || '{}')
       const parsed = JSON.parse(jsonText) as {

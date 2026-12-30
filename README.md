@@ -27,6 +27,7 @@ Espanhol regional por país (Argentina, México, Espanha, Colômbia, Chile e Per
 ## Variáveis
 
 - `GEMINI_API_KEY` — tutor, conversação, exercícios e sugestões de flerte (`POST /api/flirt/suggest`) com IA.
+- `GEMINI_MODEL` — opcional; lista separada por vírgula de modelos Gemini em ordem de fallback (padrão `gemini-2.5-flash,gemini-3.1-flash-lite`). Evita o `gemini-helium`, que tem teto de 20 requisições/dia no Free Tier.
 - `DATABASE_PATH` — arquivo SQLite do servidor.
 - `PORT` — porta HTTP (padrão 3000).
 

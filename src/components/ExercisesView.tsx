@@ -14,6 +14,7 @@ import { getCountryPrep } from '../data/countries'
 import type { CountryId, CountryProfile, ExerciseItem, SavedPhrase, StudyLevel } from '../types'
 import { gradeExerciseAnswer, type GradeResult } from '../utils/learning'
 import type { QuizBestScore, QuizChallengeMode, QuizSummary, QuizTopic } from '../utils/quiz'
+import { parseJsonResponse, userFacingError } from '../utils/httpJson'
 import { speakSpanish } from '../utils/speech'
 import { getCountryTheme } from '../utils/themes'
 import { CountryFlag } from './CountryFlag'
@@ -167,9 +168,11 @@ export function ExercisesView({
           slangHints: selectedCountry.expressions.map((exp) => exp.term),
         }),
       })
-      const data = (await response.json()) as { exercises?: ExerciseItem[]; error?: string }
-      if (!response.ok || !data.exercises?.length) {
-        throw new Error(data.error || 'Não foi possível gerar novos exercícios agora.')
+      const { data, error: responseError } = await parseJsonResponse<{
+        exercises?: ExerciseItem[]
+      }>(response)
+      if (responseError || !data || !data.exercises?.length) {
+        throw new Error(responseError || 'Não foi possível gerar novos exercícios agora.')
       }
       onAddGeneratedExercises(data.exercises)
       setCurrentIndex(exercises.length)
@@ -178,7 +181,7 @@ export function ExercisesView({
       setResult(null)
       setSessionDone(false)
     } catch (err) {
-      setGenError(err instanceof Error ? err.message : 'Erro ao gerar novos exercícios com IA.')
+      setGenError(userFacingError(err, 'Erro ao gerar novos exercícios com IA.'))
     } finally {
       setGenerating(false)
     }

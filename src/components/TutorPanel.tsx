@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Loader2, MessageSquareHeart, Send, Trash2, Volume2, X } from 'lucide-react'
 import { getCountryPrep } from '../data/countries'
 import type { CountryProfile, StudyLevel, TutorMessage } from '../types'
+import { parseJsonResponse, userFacingError } from '../utils/httpJson'
 import { speakSpanish } from '../utils/speech'
 import { getCountryTheme } from '../utils/themes'
 import { CountryFlag } from './CountryFlag'
@@ -98,8 +99,8 @@ export function TutorPanel({
 
       const contentType = response.headers.get('content-type') || ''
       if (!response.ok && !contentType.includes('text/event-stream')) {
-        const errData = (await response.json().catch(() => ({}))) as { error?: string }
-        throw new Error(errData.error || 'Não foi possível consultar o tutor agora.')
+        const { error: responseError } = await parseJsonResponse<Record<string, unknown>>(response)
+        throw new Error(responseError || 'Não foi possível consultar o tutor agora.')
       }
 
       if (!response.body) {
@@ -149,7 +150,7 @@ export function TutorPanel({
         throw new Error('O tutor não retornou texto. Tente reformular sua dúvida.')
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao conectar com o tutor em tempo real.')
+      setError(userFacingError(err, 'Erro ao conectar com o tutor em tempo real.'))
       onUpdateMessages([...messages, userMsg])
     } finally {
       setStreaming(false)

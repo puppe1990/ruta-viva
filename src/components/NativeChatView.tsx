@@ -16,6 +16,7 @@ import type {
   SavedPhrase,
   StudyLevel,
 } from '../types'
+import { parseJsonResponse, userFacingError } from '../utils/httpJson'
 import { speakSpanish } from '../utils/speech'
 import { getCountryTheme } from '../utils/themes'
 import { CountryFlag } from './CountryFlag'
@@ -156,17 +157,16 @@ export function NativeChatView({
         }),
       })
 
-      const data = (await response.json()) as {
+      const { data, error: responseError } = await parseJsonResponse<{
         reply?: string
         translationPt?: string
         slangNotes?: Array<{ term: string; meaningPt: string }>
         suggestedReplies?: string[]
         feedbackPt?: string
-        error?: string
-      }
+      }>(response)
 
-      if (!response.ok || !data.reply) {
-        throw new Error(data.error || 'Não foi possível obter resposta do nativo agora.')
+      if (responseError || !data || !data.reply) {
+        throw new Error(responseError || 'Não foi possível obter resposta do nativo agora.')
       }
 
       const botMsg: NativeChatMessage = {
@@ -181,7 +181,7 @@ export function NativeChatView({
 
       onUpdateConversation(persona.id, [...nextHistory, botMsg])
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao enviar mensagem para a conversação.')
+      setError(userFacingError(err, 'Erro ao enviar mensagem para a conversação.'))
     } finally {
       setSending(false)
     }

@@ -25,6 +25,7 @@ import type {
   SavedPhrase,
 } from '../types'
 import { buildFlirtPayload, flirtSuggestionId, flirtSuggestionToSavedPhrase } from '../utils/flirt'
+import { parseJsonResponse, userFacingError } from '../utils/httpJson'
 import { speakSpanish } from '../utils/speech'
 import { getCountryTheme } from '../utils/themes'
 import { CountryFlag } from './CountryFlag'
@@ -113,9 +114,13 @@ export function FlirtComposerView({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(buildFlirtPayload(selectedCountry, phrase)),
       })
-      const data = (await response.json()) as Partial<FlirtSuggestResult> & { error?: string }
-      if (!response.ok || !Array.isArray(data.suggestions) || data.suggestions.length === 0) {
-        throw new Error(data.error || 'Não foi possível gerar sugestões de flerte agora.')
+      const { data, error: responseError } =
+        await parseJsonResponse<Partial<FlirtSuggestResult>>(response)
+      if (responseError || !data) {
+        throw new Error(responseError || 'Não foi possível gerar sugestões de flerte agora.')
+      }
+      if (!Array.isArray(data.suggestions) || data.suggestions.length === 0) {
+        throw new Error('Não foi possível gerar sugestões de flerte agora.')
       }
       setResult({
         countryId: selectedCountry.id,
@@ -124,9 +129,7 @@ export function FlirtComposerView({
         warningPt: typeof data.warningPt === 'string' ? data.warningPt : '',
       })
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Não foi possível gerar sugestões de flerte agora.',
-      )
+      setError(userFacingError(err, 'Não foi possível gerar sugestões de flerte agora.'))
     } finally {
       setLoading(false)
     }
