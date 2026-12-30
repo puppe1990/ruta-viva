@@ -61,7 +61,12 @@ export function getGeminiErrorInfo(err: unknown): { status: number; message: str
       message: 'O limite de uso da IA foi atingido. Aguarde alguns minutos e tente novamente.',
     }
   }
-  if (status === 403 || lower.includes('permission_denied') || lower.includes('api_key_invalid')) {
+  if (
+    status === 401 ||
+    status === 403 ||
+    lower.includes('permission_denied') ||
+    lower.includes('api_key_invalid')
+  ) {
     return {
       status: 403,
       message:

@@ -26,7 +26,9 @@ Espanhol regional por país (Argentina, México, Espanha, Colômbia, Chile e Per
 
 ## Variáveis
 
-- `GEMINI_API_KEY` — tutor, conversação, exercícios e sugestões de flerte (`POST /api/flirt/suggest`) com IA.
+- `NVIDIA_API_KEY` — provedor principal de IA via NVIDIA NIM (`https://integrate.api.nvidia.com/v1`, OpenAI-compatible): tutor, conversação, exercícios e sugestões de flerte (`POST /api/flirt/suggest`).
+- `NVIDIA_NIM_MODEL` — opcional; modelo NIM usado (padrão `nvidia/nemotron-3-ultra-550b-a55b`, com `enable_thinking: false` para respostas rápidas e JSON válido).
+- `GEMINI_API_KEY` — fallback quando o NIM falha ou não está configurado.
 - `GEMINI_MODEL` — opcional; lista separada por vírgula de modelos Gemini em ordem de fallback (padrão `gemini-2.5-flash,gemini-3.1-flash-lite`). Evita o `gemini-helium`, que tem teto de 20 requisições/dia no Free Tier.
 - `DATABASE_PATH` — arquivo SQLite do servidor.
 - `PORT` — porta HTTP (padrão 3000).

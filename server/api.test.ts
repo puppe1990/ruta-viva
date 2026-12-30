@@ -238,7 +238,11 @@ test('POST /api/flirt/suggest exige frase em português e chave configurada', as
     assert.match(String(empty.body.error), /português/i)
 
     const previousKey = process.env.GEMINI_API_KEY
+    const previousNimKey = process.env.NVIDIA_API_KEY
+    const previousNimAltKey = process.env.NVIDIA_NIM_API_KEY
     delete process.env.GEMINI_API_KEY
+    delete process.env.NVIDIA_API_KEY
+    delete process.env.NVIDIA_NIM_API_KEY
     try {
       const noKey = await api(ctx, '/api/flirt/suggest', {
         method: 'POST',
@@ -248,6 +252,8 @@ test('POST /api/flirt/suggest exige frase em português e chave configurada', as
       assert.match(String(noKey.body.error), /GEMINI_API_KEY/)
     } finally {
       if (previousKey !== undefined) process.env.GEMINI_API_KEY = previousKey
+      if (previousNimKey !== undefined) process.env.NVIDIA_API_KEY = previousNimKey
+      if (previousNimAltKey !== undefined) process.env.NVIDIA_NIM_API_KEY = previousNimAltKey
     }
   })
 })
