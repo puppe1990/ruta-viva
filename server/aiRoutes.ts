@@ -172,7 +172,7 @@ export function registerAiRoutes(app: express.Express): void {
 
     const systemInstruction = [
       `Você interpreta ${personaName}, ${personaRole} em ${city}, ${countryName}.`,
-      `Fale estritamente no espanhol natural de ${countryName} (${dialect}), usando expressões locais autênticas, vocabulário típico e o tratamento apropriado (ex.: voseo na Argentina, ustedes/diminutivos no México, vosotros/vale na Espanha, usted afetuoso na Colômbia, -po/cachai no Chile, pata/palta no Peru).`,
+      `Fale estritamente no espanhol natural de ${countryName} (${dialect}), usando expressões locais autênticas, vocabulário típico e o tratamento apropriado (ex.: voseo na Argentina, ustedes/diminutivos no México, vosotros/vale na Espanha, usted afetuoso na Colômbia, -po/cachai no Chile, pata/palta no Peru, asere/qué bolá em Cuba, pana/chévere na Venezuela).`,
       `Cenário: "${scenarioTitle}". Objetivo do aluno: ${scenarioGoal}. Nível do aluno: ${level}.`,
       'Regras:',
       "- Mantenha a fala em 'reply' curta, natural e acolhedora (1 a 3 frases), como um nativo real falando.",

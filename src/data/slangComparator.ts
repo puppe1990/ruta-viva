@@ -31,6 +31,8 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
       co: { term: 'Bacano / Chévere', exampleEs: '¡Qué bacano conocer Bogotá contigo!' },
       cl: { term: 'Bacán', exampleEs: 'La vista de los Andes está súper bacán.' },
       pe: { term: 'Qué paja / Chévere', exampleEs: '¡Qué paja tu cámara, toma fotos lindas!' },
+      cu: { term: 'Jevi / Tremendo', exampleEs: '¡Qué jevi el carro clásico que acaba de pasar!' },
+      ve: { term: 'Chévere / Brutal', exampleEs: '¡Qué chévere quedó el mural de Sabana Grande!' },
     },
   },
   {
@@ -45,6 +47,8 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
       co: { term: 'Camellar', exampleEs: 'Ando camellando fuerte en un proyecto.' },
       cl: { term: 'Hacer pega', exampleEs: 'Conseguí una pega nueva en Providencia.' },
       pe: { term: 'Chambear', exampleEs: 'Ya salgo de chambear y nos vemos.' },
+      cu: { term: 'Fajarse', exampleEs: 'Hoy hay que fajarse temprano en el taller.' },
+      ve: { term: 'Camellar', exampleEs: 'Voy a camellar todo el fin de semana en el proyecto.' },
     },
   },
   {
@@ -59,6 +63,11 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
       co: { term: 'Bus', exampleEs: 'El bus se demoró un poco por el trancón.' },
       cl: { term: 'Micro', exampleEs: 'La micro te deja cerca del centro.' },
       pe: { term: 'Combi / Micro', exampleEs: 'Tomamos una combi hacia Miraflores.' },
+      cu: { term: 'Guagua', exampleEs: 'La guagua 27 te deja en el Vedado.' },
+      ve: {
+        term: 'Camioneta',
+        exampleEs: 'Tomamos la camioneta en la avenida Francisco de Miranda.',
+      },
     },
   },
   {
@@ -73,6 +82,8 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
       co: { term: 'Pola', exampleEs: '¿Nos tomamos una pola después del trabajo?' },
       cl: { term: 'Chela', exampleEs: 'Vamos por una chela a Lastarria.' },
       pe: { term: 'Chela', exampleEs: 'Dos chelas heladas para el ceviche.' },
+      cu: { term: 'Una fría', exampleEs: '¿Nos tomamos una fría mirando el Malecón?' },
+      ve: { term: 'Birra / Polar', exampleEs: '¿Nos tomamos unas birras bien heladas en Altamira?' },
     },
   },
   {
@@ -87,6 +98,8 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
       co: { term: 'Parcero / Parce', exampleEs: 'Todo bien, parcero, ¿cómo va todo?' },
       cl: { term: 'Compadre / Gallo', exampleEs: 'Buena, compadre, nos vemos el sábado.' },
       pe: { term: 'Pata', exampleEs: 'Él es mi pata de toda la vida.' },
+      cu: { term: 'Asere', exampleEs: '¡Asere, cuánto tiempo sin verte!' },
+      ve: { term: 'Pana / Chamo', exampleEs: '¡Épale, pana! ¿Cómo estamos hoy?' },
     },
   },
   {
@@ -101,6 +114,8 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
       co: { term: 'Rumba / Farra', exampleEs: '¡Qué rumba tan buena la de anoche!' },
       cl: { term: 'Carrete', exampleEs: '¿Hay carrete en tu casa el viernes?' },
       pe: { term: 'Tono / Juerga', exampleEs: 'Me invitaron a un tono en Barranco.' },
+      cu: { term: 'Descarga / Rumba', exampleEs: 'Anoche hubo tremenda descarga en casa de Yamilé.' },
+      ve: { term: 'Parranda / Rumba', exampleEs: 'Se armó una parranda buenísima por el cumpleaños.' },
     },
   },
   {
@@ -115,6 +130,8 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
       co: { term: 'Plata', exampleEs: '¿Tiene plata suelta para el taxi?' },
       cl: { term: 'Plata / Lucas', exampleEs: 'Me salió veinte lucas la cena.' },
       pe: { term: 'Plata / Lucas', exampleEs: 'No traje suficiente plata hoy.' },
+      cu: { term: 'Vara', exampleEs: '¿Tienes vara suelta para la guagua?' },
+      ve: { term: 'Plata / Reales', exampleEs: 'No ando con reales para el pasaje hoy.' },
     },
   },
   {
@@ -129,6 +146,8 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
       co: { term: 'Trancón', exampleEs: 'Qué pena la demora, había un trancón.' },
       cl: { term: 'Taco', exampleEs: 'En hora punta se arma tremendo taco.' },
       pe: { term: 'Tráfico / Tranca', exampleEs: 'El tráfico de Lima está fuerte hoy.' },
+      cu: { term: 'Tranque', exampleEs: 'Ojo, hay un tranque enorme en la Vía Blanca.' },
+      ve: { term: 'Cola / Tráfico', exampleEs: 'Llegué tarde por una cola terrible en la autopista.' },
     },
   },
   {
@@ -143,6 +162,8 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
       co: { term: 'Aguacate', exampleEs: 'El sancocho siempre va con aguacate.' },
       cl: { term: 'Palta', exampleEs: 'Un completo con mucha palta, porfa.' },
       pe: { term: 'Palta', exampleEs: 'Me encanta el pan con palta al desayuno.' },
+      cu: { term: 'Aguacate', exampleEs: 'Un plato de arroz con aguacate nunca falla.' },
+      ve: { term: 'Aguacate', exampleEs: 'La arepa con aguacate y queso es sagrada.' },
     },
   },
   {
@@ -157,6 +178,8 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
       co: { term: '¿Quiubo, pues?', exampleEs: '¡Quiubo, parcero! ¿Cómo ha estado?' },
       cl: { term: '¿Cómo estai?', exampleEs: '¡Hola po! ¿Cómo estai?' },
       pe: { term: '¿Qué tal, pata?', exampleEs: '¡Hola, pata! ¿Qué tal tu día?' },
+      cu: { term: '¿Qué bolá?', exampleEs: '¡Asere, qué bolá! ¿Qué vuelta por aquí?' },
+      ve: { term: '¿Épale, qué hubo?', exampleEs: '¡Épale, qué hubo! ¿Todo bien por acá?' },
     },
   },
   {
@@ -171,6 +194,8 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
       co: { term: 'Listo / De una', exampleEs: 'Salimos ya. — ¡Listo, de una!' },
       cl: { term: 'Ya po', exampleEs: '¿Vamos a tomar once? — ¡Ya po!' },
       pe: { term: 'Ya, dale', exampleEs: 'Te espero afuera. — ¡Ya, dale!' },
+      cu: { term: 'Dale / Está bien', exampleEs: 'Nos vemos a las ocho. — ¡Dale, allí estoy!' },
+      ve: { term: 'Listo / Chévere', exampleEs: '¿Nos vemos a las siete? — ¡Listo, chévere!' },
     },
   },
   {
@@ -185,6 +210,8 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
       co: { term: 'Despelote', exampleEs: 'Con la lluvia se volvió un despelote.' },
       cl: { term: 'Despelote', exampleEs: 'La fiesta terminó en un despelote.' },
       pe: { term: 'Lío / Chongo', exampleEs: 'Qué chongo se armó con el cambio de hora.' },
+      cu: { term: 'Revolú / Despelote', exampleEs: 'Se armó una revolú con el cambio de horario.' },
+      ve: { term: 'Despelote / Enredo', exampleEs: 'La reunión terminó en un despelote total.' },
     },
   },
   {
@@ -208,6 +235,14 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
         term: 'Florear / Gilear',
         exampleEs: 'No es por florear, pero tienes una gran sonrisa.',
       },
+      cu: {
+        term: 'Tirar la onda / Florear',
+        exampleEs: 'Se pasó toda la noche tirándole la onda en la fiesta.',
+      },
+      ve: {
+        term: 'Echar los perros / Ligar',
+        exampleEs: 'Le estuvo echando los perros toda la tarde en la plaza.',
+      },
     },
   },
   {
@@ -222,6 +257,8 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
       co: { term: 'Qué churro(a)', exampleEs: '¡Qué churro te ves hoy con esa camisa!' },
       cl: { term: 'Muy mino(a)', exampleEs: 'Me parece súper mino y simpático.' },
       pe: { term: 'Qué lindo(a) / Churro(a)', exampleEs: 'Estás bien churro esta noche.' },
+      cu: { term: 'Un mango / Muy lindo(a)', exampleEs: '¡Qué mango más lindo te traes hoy!' },
+      ve: { term: 'Qué fino(a) / Lindo(a)', exampleEs: 'Estás bien fina con ese vestido, ¿eh?' },
     },
   },
   {
@@ -236,6 +273,14 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
       co: { term: 'Me trama / Qué química', exampleEs: 'Me trama mucho conversar contigo.' },
       cl: { term: 'Me tincas caleta', exampleEs: 'Desde que te vi me tincas caleta.' },
       pe: { term: 'Me gustas harto', exampleEs: 'Tienes una vibra paja, me gustas harto.' },
+      cu: {
+        term: 'Tener química / Me gustas un montón',
+        exampleEs: 'Desde que hablamos sentimos tremenda química.',
+      },
+      ve: {
+        term: 'Hacer clic / Me gustas mucho',
+        exampleEs: 'Desde el primer café sentí que hicimos clic.',
+      },
     },
   },
   {
@@ -253,6 +298,14 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
       },
       cl: { term: '¿Salimos a tomar algo po?', exampleEs: '¿Salimos el sábado po? Te invito yo.' },
       pe: { term: '¿Vamos por una chela?', exampleEs: '¿Te animas a ir por una chela a Barranco?' },
+      cu: {
+        term: '¿Nos tomamos un trago?',
+        exampleEs: '¿Nos tomamos un trago en el Malecón esta noche?',
+      },
+      ve: {
+        term: '¿Vamos por unas birras?',
+        exampleEs: '¿Te animas a ir por unas birras a Las Mercedes?',
+      },
     },
   },
   {
@@ -274,6 +327,8 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
       },
       cl: { term: 'Piropo / Verso', exampleEs: 'No me vengas con tanto verso, dime la firme.' },
       pe: { term: 'Floreo / Piropo', exampleEs: 'Con ese floreo cualquiera se sonroja.' },
+      cu: { term: 'Piropo / Flor', exampleEs: 'Me tiró un piropo tan bonito que me sonrojé.' },
+      ve: { term: 'Piropo / Galantería', exampleEs: 'Ese piropo sí me sacó una sonrisa.' },
     },
   },
   {
@@ -295,6 +350,11 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
         exampleEs: 'Se dieron tremendo calugazo en el carrete.',
       },
       pe: { term: 'Chapar / Agarre', exampleEs: 'Tuvieron un agarre bien bonito en Barranco.' },
+      cu: { term: 'Chaparse', exampleEs: 'Se chaparon en el Malecón sin pena ninguna.' },
+      ve: {
+        term: 'Darse un pico / Besuquearse',
+        exampleEs: 'Se dieron un pico en la plaza y todo el mundo lo vio.',
+      },
     },
   },
   {
@@ -319,6 +379,14 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
       },
       cl: { term: 'Pololear', exampleEs: 'Estamos pololeando desde que empezó el año.' },
       pe: { term: 'Estar / Ser enamorados', exampleEs: 'Son enamorados y se llevan súper paja.' },
+      cu: {
+        term: 'Ennoviarse / Ser novios',
+        exampleEs: 'Se ennoviaron el verano pasado en Varadero.',
+      },
+      ve: {
+        term: 'Ser novios / Estar juntos',
+        exampleEs: 'Llevan dos años siendo novios y están felices.',
+      },
     },
   },
   {
@@ -340,6 +408,14 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
       },
       cl: { term: 'Pinche / Andante', exampleEs: 'Vino mi pinche a cenar conmigo hoy.' },
       pe: { term: 'Saliente / Agarre', exampleEs: 'Estoy saliendo con un chico bien lindo.' },
+      cu: {
+        term: 'Estar colado(a) / Un antojo',
+        exampleEs: 'Estoy colado con una muchacha del barrio.',
+      },
+      ve: {
+        term: 'Estar enganchado(a)',
+        exampleEs: 'Estoy enganchado con la vecina nueva.',
+      },
     },
   },
   {
@@ -364,6 +440,14 @@ export const SLANG_COMPARATOR: ComparatorEntry[] = [
       },
       cl: { term: 'No pescar / Cortar', exampleEs: 'Lo joteó toda la noche y no lo pescó.' },
       pe: { term: 'Chotear / Dejar en visto', exampleEs: 'Pucha, le declaré mi amor y me choteó.' },
+      cu: {
+        term: 'Dejar plantado(a) / Rechazo',
+        exampleEs: 'La invité a salir y me dejó plantado en el parque.',
+      },
+      ve: {
+        term: 'Dejar en visto / Dar un desplante',
+        exampleEs: 'Me dejó en visto después de invitarla a cenar.',
+      },
     },
   },
 ]

@@ -9,7 +9,7 @@ import {
   type FlirtVibe,
 } from './scenarios'
 
-test('EXTRA_SCENARIOS includes the Flerte scenario for all 6 countries', () => {
+test('EXTRA_SCENARIOS includes the Flerte scenario for all countries', () => {
   const flerte = EXTRA_SCENARIOS.find((s) => s.id === 'flerte')
   assert.ok(flerte, "Expected a scenario with id 'flerte'")
   assert.equal(flerte.label, 'Flerte')
@@ -31,7 +31,7 @@ test('Flerte scenario keeps Bogotá neighborhood accurate and uses distinct loca
   const flerte = EXTRA_SCENARIOS.find((s) => s.id === 'flerte')!
   const built = COUNTRIES.map((country) => buildCustomScenarioPersona(country, flerte))
 
-  assert.equal(new Set(built.map((p) => p.id)).size, 6)
+  assert.equal(new Set(built.map((p) => p.id)).size, COUNTRIES.length)
 
   const coPersona = built.find((p) => p.id === 'co-scn-flerte')!
   assert.equal(
@@ -47,6 +47,8 @@ test('Flerte scenario keeps Bogotá neighborhood accurate and uses distinct loca
     'co-scn-flerte': 'echar el cuento',
     'cl-scn-flerte': 'jotear',
     'pe-scn-flerte': 'florear',
+    'cu-scn-flerte': 'asere',
+    've-scn-flerte': 'épale',
   }
 
   for (const [personaId, termPart] of Object.entries(expectedTerms)) {
@@ -60,7 +62,7 @@ test('Flerte scenario keeps Bogotá neighborhood accurate and uses distinct loca
   }
 })
 
-test('buildFlirtPersona builds distinct gender and vibe personas for all 6 countries', () => {
+test('buildFlirtPersona builds distinct gender and vibe personas for all countries', () => {
   const genders: FlirtGender[] = ['feminino', 'masculino']
   const vibes: FlirtVibe[] = ['romantico', 'bem-humorado', 'direto']
   const ids = new Set<string>()
@@ -86,7 +88,7 @@ test('buildFlirtPersona builds distinct gender and vibe personas for all 6 count
     }
     assert.equal(openings.size, 3, `Expected 3 distinct vibe openings for ${country.id}`)
   }
-  assert.equal(ids.size, 36)
+  assert.equal(ids.size, COUNTRIES.length * 6)
 })
 
 test('All EXTRA_SCENARIOS build valid localized personas for every country', () => {

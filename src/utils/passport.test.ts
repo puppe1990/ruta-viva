@@ -53,6 +53,6 @@ test('computePassportEntries marks stamps and gold status from real progress', (
   const summary = summarizePassport(entries)
   assert.equal(summary.stampedCountries, 2)
   assert.equal(summary.goldCountries, 1)
-  assert.equal(summary.totalCountries, 6)
+  assert.equal(summary.totalCountries, COUNTRIES.length)
   assert.equal(summary.totalMilestonesDone, 5)
 })

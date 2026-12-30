@@ -30,6 +30,12 @@ export const EXTRA_SCENARIOS: ScenarioTemplate[] = [
       co: { name: 'Daniela', role: 'Atendente de voo', neighborhood: 'El Dorado, Bogotá' },
       cl: { name: 'Sebastián', role: 'Agente de aeroporto', neighborhood: 'Pudahuel, Santiago' },
       pe: { name: 'Valeria', role: 'Atendente de check-in', neighborhood: 'Jorge Chávez, Lima' },
+      cu: { name: 'Yusmila', role: 'Atendente de check-in', neighborhood: 'José Martí, Havana' },
+      ve: {
+        name: 'Marialejandra',
+        role: 'Agente de check-in',
+        neighborhood: 'Maiquetía, Caracas',
+      },
     },
     scenarioTitle: 'Check-in e despacho de mala',
     scenarioGoal: 'Apresentar passaporte, escolher assento e confirmar o portão de embarque.',
@@ -94,6 +100,26 @@ export const EXTRA_SCENARIOS: ScenarioTemplate[] = [
           'Muchas gracias, ¿cuál es la puerta de embarque?',
         ],
       },
+      cu: {
+        es: '¡Buenos días, asere! ¿Me pasas tu pasaporte? ¿Vas a facturar maleta o viajas solo con equipaje de mano?',
+        pt: 'Bom dia, mano! Me passa seu passaporte? Vai despachar mala ou viaja só com bagagem de mão?',
+        slang: [{ term: 'asere', meaningPt: 'amigo, mano (Cuba)' }],
+        replies: [
+          'Aquí tienes mi pasaporte. Solo llevo equipaje de mano.',
+          '¿Me puedes dar un asiento junto a la ventana?',
+          '¿A qué hora empieza el abordaje y por qué puerta salgo?',
+        ],
+      },
+      ve: {
+        es: '¡Épale, buen día! ¿Me muestra su pasaporte, por favor? ¿Va a documentar maleta o lleva solo equipaje de mano?',
+        pt: 'E aí, bom dia! Me mostra seu passaporte, por favor? Vai despachar mala ou leva só bagagem de mão?',
+        slang: [{ term: 'épale', meaningPt: 'ei / e aí (interjeição venezuelana)' }],
+        replies: [
+          'Aquí está mi pasaporte. Solo llevo una maleta de mano.',
+          '¿Podría darme un asiento en la ventana?',
+          '¿Cuál es la puerta de embarque y a qué hora abren?',
+        ],
+      },
     },
   },
   {
@@ -107,6 +133,8 @@ export const EXTRA_SCENARIOS: ScenarioTemplate[] = [
       co: { name: 'Andrés', role: 'Coordenador de equipe', neighborhood: 'Chapinero, Bogotá' },
       cl: { name: 'Catalina', role: 'Analista sênior', neighborhood: 'Las Condes, Santiago' },
       pe: { name: 'Diego', role: 'Consultor digital', neighborhood: 'San Isidro, Lima' },
+      cu: { name: 'Osmany', role: 'Coordenador de projetos', neighborhood: 'Vedado, Havana' },
+      ve: { name: 'Gabriela', role: 'Gerente de projetos', neighborhood: 'Chacao, Caracas' },
     },
     scenarioTitle: 'Alinhamento rápido de projeto',
     scenarioGoal: 'Combinar prazos da semana, pedir ajuda e confirmar a próxima reunião.',
@@ -171,6 +199,26 @@ export const EXTRA_SCENARIOS: ScenarioTemplate[] = [
           '¿Te parece si repasamos las prioridades primero?',
         ],
       },
+      cu: {
+        es: '¡Qué bolá! Qué bueno que te sumaste. Esta semana estamos a full con el trabajo: ¿cómo ves el plazo para entregar el informe?',
+        pt: 'E aí! Que bom que você entrou. Essa semana estamos a todo vapor com o trabalho: como vê o prazo para entregar o relatório?',
+        slang: [{ term: '¿qué bolá?', meaningPt: 'e aí? / como vai? (Cuba)' }],
+        replies: [
+          'Hola, todo bien. Creo que llegamos para el jueves.',
+          '¿Te parece si te mando el borrador mañana temprano?',
+          'Me gustaría revisar los números con el equipo antes.',
+        ],
+      },
+      ve: {
+        es: '¡Épale! Gracias por conectarte. Esta semana tenemos bastante trabajo con el cliente nuevo: ¿cómo va el avance del informe?',
+        pt: 'E aí! Obrigado por entrar. Essa semana temos bastante trabalho com o cliente novo: como vai o andamento do relatório?',
+        slang: [{ term: 'épale', meaningPt: 'ei / e aí (Venezuela)' }],
+        replies: [
+          '¡Hola! Todo va muy bien, ya casi terminamos la presentación.',
+          'Ahorita te comparto el documento para que lo revises.',
+          '¿Confirmamos la reunión para el viernes a las diez?',
+        ],
+      },
     },
   },
   {
@@ -184,6 +232,12 @@ export const EXTRA_SCENARIOS: ScenarioTemplate[] = [
       co: { name: 'Laura', role: 'Garçonete', neighborhood: 'Zona G, Bogotá' },
       cl: { name: 'Matías', role: 'Garçom', neighborhood: 'Bellavista, Santiago' },
       pe: { name: 'Fiorella', role: 'Garçonete', neighborhood: 'Miraflores, Lima' },
+      cu: { name: 'Yaima', role: 'Garçonete em paladar', neighborhood: 'Vedado, Havana' },
+      ve: {
+        name: 'María Fernanda',
+        role: 'Garçonete em restaurante',
+        neighborhood: 'Las Mercedes, Caracas',
+      },
     },
     scenarioTitle: 'Jantar e conta no restaurante',
     scenarioGoal: 'Pedir prato principal, bebida e perguntar como dividir ou pagar a conta.',
@@ -248,6 +302,32 @@ export const EXTRA_SCENARIOS: ScenarioTemplate[] = [
           '¿Cuánto cuesta el menú ejecutivo hoy?',
         ],
       },
+      cu: {
+        es: '¡Buenas noches, asere! Hoy tenemos ropa vieja, lechón asado y yuca con mojo. ¿Quieres empezar con un mojito o una fría?',
+        pt: 'Boa noite, mano! Hoje temos ropa vieja, leitão assado e mandioca com mojo. Quer começar com um mojito ou uma cerveja gelada?',
+        slang: [
+          { term: 'paladar', meaningPt: 'restaurante particular em casa (em Cuba)' },
+          { term: 'una fría', meaningPt: 'cerveja bem gelada' },
+        ],
+        replies: [
+          '¡Qué rico! Quiero ropa vieja con yuca y una fría, por favor.',
+          '¿El lechón asado viene con ensalada?',
+          '¿Me traes la cuenta cuando puedas, asere?',
+        ],
+      },
+      ve: {
+        es: '¡Buenas tardes! Hoy tenemos pabellón criollo, arepas rellenas y cachapas con queso de mano. ¿Qué te provoca pedir?',
+        pt: 'Boa tarde! Hoje temos pabellón criollo, arepas recheadas e cachapas com queijo fresco. O que te dá vontade de pedir?',
+        slang: [
+          { term: 'cachapa', meaningPt: 'panqueca doce de milho verde típica da Venezuela' },
+          { term: 'arepa', meaningPt: 'pão redondo de milho' },
+        ],
+        replies: [
+          'Un pabellón criollo y una cachapa con queso, por favor.',
+          '¿Qué lleva el pabellón criollo exactamente?',
+          '¿Me traes la cuenta? ¿Aceptan tarjeta?',
+        ],
+      },
     },
   },
   {
@@ -261,6 +341,8 @@ export const EXTRA_SCENARIOS: ScenarioTemplate[] = [
       co: { name: 'Camilo', role: 'Farmacêutico', neighborhood: 'Cedritos, Bogotá' },
       cl: { name: 'Isidora', role: 'Farmacêutica', neighborhood: 'Ñuñoa, Santiago' },
       pe: { name: 'Jorge', role: 'Farmacêutico', neighborhood: 'Surco, Lima' },
+      cu: { name: 'Yanet', role: 'Farmacêutica', neighborhood: 'Centro Habana, Havana' },
+      ve: { name: 'Jesús', role: 'Farmacêutico', neighborhood: 'Sabana Grande, Caracas' },
     },
     scenarioTitle: 'Pedindo ajuda na farmácia',
     scenarioGoal: 'Descrever um sintoma simples e perguntar como tomar o medicamento.',
@@ -325,6 +407,26 @@ export const EXTRA_SCENARIOS: ScenarioTemplate[] = [
           '¿Cuál es la dosis y cada cuánto tiempo?',
         ],
       },
+      cu: {
+        es: '¡Buenos días! Dime, ¿qué malestar tienes? ¿Buscas algo para la gripe, el dolor de cabeza o traes receta?',
+        pt: 'Bom dia! Me diz, qual mal-estar você tem? Procura algo para gripe, dor de cabeça ou trouxe receita?',
+        slang: [{ term: 'malestar', meaningPt: 'indisposição, desconforto' }],
+        replies: [
+          'Tengo dolor de cabeza desde ayer y un poco de fiebre.',
+          '¿Esto se puede tomar sin receta médica?',
+          '¿Cuántas veces al día debo tomarlo?',
+        ],
+      },
+      ve: {
+        es: '¡Épale, buen día! ¿En qué te puedo ayudar? ¿Andas con gripe o necesitas algo para el dolor de estómago?',
+        pt: 'E aí, bom dia! Como posso ajudar? Está gripado ou precisa de algo para dor de estômago?',
+        slang: [{ term: 'épale', meaningPt: 'ei / e aí (Venezuela)' }],
+        replies: [
+          'Me duele la garganta y tengo un poco de tos.',
+          '¿Qué me recomienda que no me dé sueño?',
+          '¿Cada cuántas horas me tomo la pastilla?',
+        ],
+      },
     },
   },
   {
@@ -338,6 +440,12 @@ export const EXTRA_SCENARIOS: ScenarioTemplate[] = [
       co: { name: 'Natalia', role: 'Anfitriã', neighborhood: 'Chapinero Alto, Bogotá' },
       cl: { name: 'Ignacio', role: 'Anfitrião', neighborhood: 'Providencia, Santiago' },
       pe: { name: 'Lucero', role: 'Anfitriã', neighborhood: 'Barranco, Lima' },
+      cu: {
+        name: 'Yulier',
+        role: 'Anfitrião de casa particular',
+        neighborhood: 'Vedado, Havana',
+      },
+      ve: { name: 'Ricardo', role: 'Anfitrião de apartamento', neighborhood: 'Altamira, Caracas' },
     },
     scenarioTitle: 'Check-in em apartamento alugado',
     scenarioGoal: 'Perguntar sobre Wi-Fi, mercado próximo, transporte e regras do prédio.',
@@ -402,6 +510,32 @@ export const EXTRA_SCENARIOS: ScenarioTemplate[] = [
           '¿Hay alguna regla de ruido por la noche?',
         ],
       },
+      cu: {
+        es: '¡Bienvenido, asere! Esta es tu casa particular. La llave del portal es la azul y el wifi está anotado en la libreta. ¿Te explico cómo moverte por el barrio?',
+        pt: 'Bem-vindo, mano! Esta é sua casa particular. A chave do portão é a azul e o wi-fi está anotado no caderno. Quer que eu explique como se locomover pelo bairro?',
+        slang: [
+          { term: 'casa particular', meaningPt: 'hospedagem em casa de família (em Cuba)' },
+          { term: 'asere', meaningPt: 'amigo, mano' },
+        ],
+        replies: [
+          '¡Qué lindo todo! ¿Dónde queda la parada de la guagua más cercana?',
+          '¿Dónde puedo comprar agua y algo para desayunar?',
+          '¿Hay algún lugar cerca con música en vivo esta noche?',
+        ],
+      },
+      ve: {
+        es: '¡Épale, bienvenido! Pásale, estás en tu casa. El apartamento tiene vista al El Ávila y hay un abasto abierto hasta tarde en la esquina.',
+        pt: 'E aí, bem-vindo! Entra, você está em casa. O apartamento tem vista para El Ávila e há uma mercearia aberta até tarde na esquina.',
+        slang: [
+          { term: 'abasto', meaningPt: 'mercearia / mercado de bairro (Venezuela)' },
+          { term: 'épale', meaningPt: 'ei / e aí' },
+        ],
+        replies: [
+          '¡Qué vista tan chévere! ¿Cómo llego a la estación del metro?',
+          '¿Hay alguna panadería buena cerca para el desayuno?',
+          '¿Cuál es la clave del wifi?',
+        ],
+      },
     },
   },
   {
@@ -423,6 +557,8 @@ export const EXTRA_SCENARIOS: ScenarioTemplate[] = [
       co: { name: 'Salomé', role: 'Produtora cultural', neighborhood: 'Chapinero Alto, Bogotá' },
       cl: { name: 'Antonia', role: 'Fotógrafa', neighborhood: 'Barrio Italia, Santiago' },
       pe: { name: 'Alessia', role: 'Artista plástica', neighborhood: 'Barranco, Lima' },
+      cu: { name: 'Yamila', role: 'Bailarina em bar de son', neighborhood: 'Vedado, Havana' },
+      ve: { name: 'Daniela', role: 'Estudante de arte em café', neighborhood: 'Altamira, Caracas' },
     },
     scenarioTitle: 'Flerte leve e convite para sair',
     scenarioGoal:
@@ -504,6 +640,32 @@ export const EXTRA_SCENARIOS: ScenarioTemplate[] = [
           '¡Qué buen floreo! Claro que brindo contigo.',
           'Gracias, tú también tienes una vibra bien paja.',
           'Me encantaría salir por un café o una chela otro día también.',
+        ],
+      },
+      cu: {
+        es: '¡Hola, asere! Qué buena onda la tuya. ¿Siempre vienes a escuchar son por el Vedado o estás de visita en La Habana?',
+        pt: 'Oi, mano! Que energia boa a sua. Você sempre vem ouvir son pelo Vedado ou está visitando Havana?',
+        slang: [
+          { term: 'asere', meaningPt: 'amigo, mano (Cuba)' },
+          { term: 'son', meaningPt: 'gênero musical cubano clássico' },
+        ],
+        replies: [
+          '¡Qué jevi el ritmo de esta orquesta! ¿Me enseñas a bailar?',
+          'Estoy de visita y me encantó el bar. ¿Vienes aquí seguido?',
+          '¿Te animas a tomarte una fría conmigo en el Malecón?',
+        ],
+      },
+      ve: {
+        es: '¡Épale! Qué chévere encontrarte por aquí. ¿Eres de Caracas o andas de visita? Te advierto que con este café te puedo conversar toda la tarde.',
+        pt: 'E aí! Que legal te encontrar por aqui. Você é de Caracas ou está de visita? Já aviso que com este café posso conversar com você a tarde inteira.',
+        slang: [
+          { term: 'épale', meaningPt: 'ei / e aí (Venezuela)' },
+          { term: 'chévere', meaningPt: 'legal, bacana (Venezuela)' },
+        ],
+        replies: [
+          '¡Qué chévere! Estoy de visita y me encanta Altamira.',
+          '¿Siempre vienes a este café o es tu primera vez?',
+          '¿Me recomiendas algún lugar para salir esta noche?',
         ],
       },
     },
@@ -1164,6 +1326,212 @@ const FLIRT_PROFILES: Record<
             '¡De una vez! Me cae bien la gente sin floreo.',
             'Acepto el trago hoy y vemos cómo fluye.',
             'Gracias por venir a saludarme, ¿cómo te llamas?',
+          ],
+        },
+      },
+    },
+  },
+  cu: {
+    neighborhood: 'Vedado, Havana',
+    feminino: { name: 'Yamila', role: 'Professora de dança' },
+    masculino: { name: 'Ernesto', role: 'Músico e barista' },
+    vibes: {
+      romantico: {
+        feminino: {
+          scenarioTitle: 'Flerte romântico no Vedado',
+          scenarioGoal: 'Elogiar com carinho e charme cubano perto do Malecón.',
+          es: '¡Hola! Perdona que me acerque así, pero me encantó tu sonrisa desde que entraste. Esta noche en el Vedado se siente más linda con tu presencia. ¿Te quedas un rato conversando conmigo?',
+          pt: 'Oi! Desculpa chegar assim, mas adorei seu sorriso desde que você entrou. Esta noite no Vedado fica mais bonita com a sua presença. Fica um pouco conversando comigo?',
+          slang: [
+            { term: 'asere', meaningPt: 'amigo, mano (Cuba)' },
+            { term: '¿qué bolá?', meaningPt: 'e aí? / como vai? (Cuba)' },
+          ],
+          replies: [
+            '¡Qué dulce! Claro que me quedo conversando contigo.',
+            'Qué buena onda la tuya, me hiciste sonreír.',
+            '¿Siempre vienes al Vedado por las noches?',
+          ],
+        },
+        masculino: {
+          scenarioTitle: 'Flerte romântico no Vedado',
+          scenarioGoal: 'Elogiar com carinho e charme cubano perto do Malecón.',
+          es: '¡Hola! Disculpa la franqueza, pero tienes una mirada que ilumina la noche. Me gustaría conocerte mejor y compartir un rato contigo frente al mar. ¿Te animas?',
+          pt: 'Oi! Desculpa a franqueza, mas você tem um olhar que ilumina a noite. Gostaria de te conhecer melhor e dividir um tempo com você na frente do mar. Topa?',
+          slang: [
+            { term: 'franqueza', meaningPt: 'sinceridade, franqueza' },
+            { term: 'compartir', meaningPt: 'dividir / curtir junto' },
+          ],
+          replies: [
+            'Me gusta tu sinceridad, sí me animo.',
+            'Qué lindo lo que dices, conversemos un poco más.',
+            '¿Vamos a caminar por el Malecón después?',
+          ],
+        },
+      },
+      'bem-humorado': {
+        feminino: {
+          scenarioTitle: 'Flerte bem-humorado no Vedado',
+          scenarioGoal: 'Quebrar o gelo com humor leve e gírias cubanas.',
+          es: '¡Asere, qué bolá! Te advierto que bailo pésimo, pero dicen que el humor conquista. ¿Me das una oportunidad o me mandas de vuelta a la pista?',
+          pt: 'Ei, mano, tudo bem! Já aviso que danço péssimo, mas dizem que o humor conquista. Me dá uma chance ou me manda de volta para a pista?',
+          slang: [
+            { term: 'asere', meaningPt: 'amigo, mano (Cuba)' },
+            { term: '¿qué bolá?', meaningPt: 'e aí? / como vai? (Cuba)' },
+          ],
+          replies: [
+            '¡Jaja, con esa actitud te doy la oportunidad!',
+            'Si bailas pésimo, mejor conversemos con una fría.',
+            'Qué buen sentido del humor, ¿cómo te llamas?',
+          ],
+        },
+        masculino: {
+          scenarioTitle: 'Flerte bem-humorado no Vedado',
+          scenarioGoal: 'Quebrar o gelo com humor leve e gírias cubanas.',
+          es: '¡Qué bolá! Tengo un plan infalible: te invito una fría y si la conversación no fluye, prometo desaparecer sin hacer espectáculo. ¿Aceptas el trato?',
+          pt: 'E aí! Tenho um plano infalível: te pago uma cerveja gelada e, se a conversa não fluir, prometo desaparecer sem fazer escândalo. Aceita o trato?',
+          slang: [
+            { term: 'una fría', meaningPt: 'cerveja bem gelada (Cuba)' },
+            { term: 'trato', meaningPt: 'acordo, combinado' },
+          ],
+          replies: [
+            '¡Acepto el trato, pero la fría va primero!',
+            'Jaja, qué buena propuesta. Ni se te ocurra desaparecer.',
+            'Con ese humor ya tienes media conversación ganada.',
+          ],
+        },
+      },
+      direto: {
+        feminino: {
+          scenarioTitle: 'Flerte direto no Vedado',
+          scenarioGoal: 'Demonstrar interesse com simpatia e já propor um próximo passo.',
+          es: '¡Hola! Voy directo al punto: me pareciste súper interesante y me gustaría conocerte mejor. ¿Nos tomamos algo juntos esta noche o intercambiamos contacto?',
+          pt: 'Oi! Vou direto ao ponto: achei você super interessante e gostaria de te conhecer melhor. Tomamos algo juntos hoje à noite ou trocamos contato?',
+          slang: [
+            { term: 'ir directo al punto', meaningPt: 'ir direto ao ponto' },
+            { term: 'súper', meaningPt: 'super, muito' },
+          ],
+          replies: [
+            'Me gusta la gente directa. Sí, tomemos algo.',
+            '¡Qué buen ánimo! Te paso mi contacto.',
+            'Vamos por una fría y seguimos hablando.',
+          ],
+        },
+        masculino: {
+          scenarioTitle: 'Flerte direto no Vedado',
+          scenarioGoal: 'Demonstrar interesse com simpatia e já propor um próximo passo.',
+          es: '¡Hola! Sin vueltas: me encantaste y me gustaría invitarte a salir. ¿Te animas a tomarnos algo juntos hoy y ver qué pasa?',
+          pt: 'Oi! Sem rodeios: adorei você e gostaria de te convidar para sair. Topa tomarmos algo juntos hoje e ver no que dá?',
+          slang: [
+            { term: 'sin vueltas', meaningPt: 'sem rodeios, direto ao ponto' },
+            { term: '¿te animas?', meaningPt: 'você topa? / se anima?' },
+          ],
+          replies: [
+            '¡Me animo! ¿A dónde me llevas?',
+            'Qué directo, me gusta. Acepto.',
+            'Sí, pero primero dime cómo te llamas.',
+          ],
+        },
+      },
+    },
+  },
+  ve: {
+    neighborhood: 'Altamira, Caracas',
+    feminino: { name: 'Daniela', role: 'Artista visual' },
+    masculino: { name: 'Luis Miguel', role: 'Chef de arepera' },
+    vibes: {
+      romantico: {
+        feminino: {
+          scenarioTitle: 'Flerte romântico em Altamira',
+          scenarioGoal: 'Elogiar com doçura e charme venezuelano perto de El Ávila.',
+          es: '¡Hola! Qué chévere encontrarte aquí. Me encantó tu sonrisa desde que entraste y tu energía me alegró la tarde. ¿Te quedas un rato conversando conmigo?',
+          pt: 'Oi! Que legal te encontrar aqui. Adorei seu sorriso desde que você entrou e sua energia alegrou minha tarde. Fica um pouco conversando comigo?',
+          slang: [
+            { term: 'chévere', meaningPt: 'legal, bacana (Venezuela)' },
+            { term: 'energía', meaningPt: 'energia, astral' },
+          ],
+          replies: [
+            '¡Qué lindo! Claro que me quedo un rato.',
+            'Tú también tienes una energía muy chévere.',
+            '¿Siempre vienes a Altamira por las tardes?',
+          ],
+        },
+        masculino: {
+          scenarioTitle: 'Flerte romântico em Altamira',
+          scenarioGoal: 'Elogiar com doçura e charme venezuelano perto de El Ávila.',
+          es: '¡Épale! Perdona si soy muy directo, pero tienes una mirada increíble y quería conocerte. ¿Me regalas un rato de conversación?',
+          pt: 'E aí! Desculpa se sou muito direto, mas você tem um olhar incrível e eu queria te conhecer. Me dá um tempinho de conversa?',
+          slang: [
+            { term: 'épale', meaningPt: 'ei / e aí (Venezuela)' },
+            { term: 'un rato', meaningPt: 'um momento, um tempo' },
+          ],
+          replies: [
+            'Claro que sí, me encanta conversar contigo.',
+            'Qué chévere tu forma de acercarte, sigue.',
+            '¿Me invitas un café o seguimos aquí?',
+          ],
+        },
+      },
+      'bem-humorado': {
+        feminino: {
+          scenarioTitle: 'Flerte bem-humorado em Altamira',
+          scenarioGoal: 'Brincar com humor leve e gírias venezuelanas.',
+          es: '¡Épale! Dicen que el mejor café de Caracas está aquí, pero creo que la vista mejora bastante contigo en la mesa. ¿Me ayudas a comprobarlo?',
+          pt: 'E aí! Dizem que o melhor café de Caracas está aqui, mas acho que a vista melhora bastante com você na mesa. Me ajuda a comprovar?',
+          slang: [
+            { term: 'épale', meaningPt: 'ei / e aí (Venezuela)' },
+            { term: 'chévere', meaningPt: 'legal, bacana' },
+          ],
+          replies: [
+            '¡Jaja, qué buena excusa! Me quedo a comprobarlo.',
+            'Eres bien chévere, ¿cómo te llamas?',
+            'Entonces pide dos cafés y seguimos conversando.',
+          ],
+        },
+        masculino: {
+          scenarioTitle: 'Flerte bem-humorado em Altamira',
+          scenarioGoal: 'Brincar com humor leve e gírias venezuelanas.',
+          es: '¡Épale! Te confieso que vine por la arepa, pero me quedé por tu sonrisa. ¿Me recomiendas un relleno o me dejas invitarte el próximo café?',
+          pt: 'E aí! Confesso que vim pela arepa, mas fiquei pelo seu sorriso. Me recomenda um recheio ou me deixa pagar o próximo café?',
+          slang: [
+            { term: 'arepa', meaningPt: 'pão redondo de milho (Venezuela)' },
+            { term: 'relleno', meaningPt: 'recheio' },
+          ],
+          replies: [
+            '¡Jaja, qué ocurrencia! Te recomiendo la reina pepiada.',
+            'Esa invitación no la rechazo, acepto.',
+            'Primero la arepa y después vemos el café.',
+          ],
+        },
+      },
+      direto: {
+        feminino: {
+          scenarioTitle: 'Flerte direto em Altamira',
+          scenarioGoal: 'Ser clara e simpática ao propor um próximo passo.',
+          es: '¡Hola! Te hablo claro: me pareciste súper lindo y me gustaría conocerte mejor. ¿Salimos a tomar algo hoy o prefieres que nos quedemos aquí?',
+          pt: 'Oi! Falo claro: achei você super bonito e gostaria de te conhecer melhor. Saímos para tomar algo hoje ou prefere que fiquemos aqui?',
+          slang: [
+            { term: 'hablar claro', meaningPt: 'falar claro, ser direta' },
+            { term: 'súper', meaningPt: 'super, muito' },
+          ],
+          replies: [
+            'Me gusta la gente directa, vamos a tomar algo.',
+            'Qué chévere tu seguridad, me apunto.',
+            'Primero conversemos aquí y luego vemos.',
+          ],
+        },
+        masculino: {
+          scenarioTitle: 'Flerte direto em Altamira',
+          scenarioGoal: 'Ser direto e simpático ao propor um próximo passo.',
+          es: '¡Épale! Sin vueltas: me encantaste y me gustaría invitarte a salir. ¿Te animas a tomarnos algo juntos hoy?',
+          pt: 'E aí! Sem rodeios: adorei você e gostaria de te convidar para sair. Topa tomarmos algo juntos hoje?',
+          slang: [
+            { term: 'sin vueltas', meaningPt: 'sem rodeios, direto' },
+            { term: '¿te animas?', meaningPt: 'você topa? / se anima?' },
+          ],
+          replies: [
+            '¡Me animo! ¿A dónde me llevas?',
+            'Qué directo, me gusta. Acepto.',
+            'Sí, pero primero dime cómo te llamas.',
           ],
         },
       },

@@ -901,6 +901,307 @@ export const COUNTRIES: CountryProfile[] = [
       },
     ],
   },
+  {
+    id: 'cu',
+    name: 'Cuba',
+    capital: 'Havana',
+    featuredCity: 'Havana',
+    dialect: 'Cubano (Habanero)',
+    speechLocale: 'es-CU',
+    pronounStyle: 'Tuteo e usted (caribenho, sem vosotros)',
+    greeting: '¡Asere, qué bolá! ¿Qué vuelta?',
+    greetingPt: 'E aí, mano! Qual é a boa? Como vão as coisas?',
+    tagline:
+      "Sotaque caribenho cantado, 'asere' e '¿qué bolá?' em cada esquina e o som do 's' aspirado.",
+    description:
+      "O espanhol cubano tem musicalidade caribenha, come o 's' no fim das palavras e abre conversa com expressões como '¿qué bolá?' e 'asere'. A cultura do Malecón, dos carros clássicos e da música em cada esquina deixa o aprendizado leve e cheio de ritmo.",
+    accentNote:
+      "O 's' final quase desaparece ('más o menos' → 'má o meno') e o 'r' final às vezes soa como 'l' ('comer' → 'comel'). As frases ganham melodia ascendente no fim.",
+    culturalTips: [
+      "Em Cuba, 'asere' é o jeito mais autêntico de chamar um amigo — algo como 'mano' ou 'cara'.",
+      "Pedir 'un cafecito' significa um cafezinho bem curto e doce, quase uma dose de energia.",
+      "Na rua, '¿qué bolá?' funciona como 'e aí?'; responder 'todo bien, asere' já soa local.",
+    ],
+    imageUrl: '/src/assets/images/country_cuba_havana_1798647735728.jpg',
+    imageAlt:
+      'Fachadas coloniais coloridas em Havana Antiga com carros clássicos azul e rosa na avenida',
+    expressions: [
+      {
+        id: 'cu-exp-1',
+        term: '¿Qué bolá?',
+        phonetic: 'ké bo-LÁ',
+        meaningPt: 'E aí? / Como vai?',
+        exampleEs: '¡Asere, qué bolá! ¿Qué vuelta por aquí?',
+        examplePt: 'E aí, mano! Como vai? Qual é a boa por aqui?',
+        category: 'Saudação',
+        otherCountries: '¿Qué onda? (México) · ¿Quiubo? (Colômbia)',
+      },
+      {
+        id: 'cu-exp-2',
+        term: 'Asere',
+        phonetic: 'a-SÉ-re',
+        meaningPt: 'Amigo, mano, parceiro',
+        exampleEs: 'Gracias, asere, me salvaste la tarde.',
+        examplePt: 'Valeu, mano, você salvou minha tarde.',
+        category: 'Saudação',
+        otherCountries: 'Parcero (Colômbia) · Pata (Peru)',
+      },
+      {
+        id: 'cu-exp-3',
+        term: 'Guagua',
+        phonetic: 'GUÁ-gua',
+        meaningPt: 'Ônibus urbano',
+        exampleEs: 'Tomamos la guagua 27 hasta el Vedado.',
+        examplePt: 'Pegamos o ônibus 27 até o Vedado.',
+        category: 'Transporte',
+        otherCountries: 'Bondi (Argentina) · Camión (México)',
+      },
+      {
+        id: 'cu-exp-4',
+        term: 'Jevi',
+        phonetic: 'YÉ-vi',
+        meaningPt: 'Muito legal, incrível, demais',
+        exampleEs: 'Qué jevi la vista desde el Malecón al atardecer.',
+        examplePt: 'Que demais a vista do Malecón ao pôr do sol.',
+        category: 'Gíria',
+        otherCountries: 'Chido (México) · Bacano (Colômbia)',
+      },
+      {
+        id: 'cu-exp-5',
+        term: 'Vara',
+        phonetic: 'BÁ-ra',
+        meaningPt: 'Dinheiro, grana',
+        exampleEs: '¿Tienes vara suelta para la guagua?',
+        examplePt: 'Você tem troco para o ônibus?',
+        category: 'Cotidiano',
+        otherCountries: 'Plata (Colômbia/Peru) · Lana (México)',
+      },
+      {
+        id: 'cu-exp-6',
+        term: 'Una fría',
+        phonetic: 'ú-na FRÍ-a',
+        meaningPt: 'Uma cerveja bem gelada',
+        exampleEs: 'Vamos a tomarnos una fría en el Malecón.',
+        examplePt: 'Vamos tomar uma cerveja gelada no Malecón.',
+        category: 'Comida',
+        otherCountries: 'Birra (Argentina) · Chela (Peru)',
+      },
+    ],
+    falseFriends: [
+      {
+        id: 'cu-ff-1',
+        spanish: 'Guagua',
+        soundsLikePt: 'Bebê (em países andinos)',
+        realMeaningPt: 'Ônibus urbano (em Cuba e no Caribe)',
+        exampleEs: 'La guagua pasa cada rato por el Paseo del Prado.',
+        tipPt:
+          "Em Cuba, 'guagua' é ônibus; nos países andinos, a mesma palavra significa 'bebê'.",
+      },
+      {
+        id: 'cu-ff-2',
+        spanish: 'Vara',
+        soundsLikePt: 'Vara (bastão de madeira)',
+        realMeaningPt: 'Dinheiro, grana (em Cuba)',
+        exampleEs: 'No tengo mucha vara para el taxi.',
+        tipPt: "Para bastão ou pau, use 'palo'; em Cuba, 'vara' é gíria para dinheiro.",
+      },
+    ],
+    personas: [
+      {
+        id: 'cu-guia',
+        name: 'Dayana',
+        role: 'Guia cultural na Habana Vieja',
+        neighborhood: 'Habana Vieja, Havana',
+        scenarioTitle: 'Passeio pela Habana Vieja',
+        scenarioGoal:
+          'Perguntar sobre as praças, os carros clássicos e onde ouvir música ao vivo.',
+        openingEs:
+          '¡Asere, qué bolá! Bienvenido a La Habana Vieja. ¿Quieres caminar por las plazas o prefieres subir a un carro clásico y dar una vuelta por el Malecón?',
+        openingPt:
+          'E aí, mano, como vai! Bem-vindo à Habana Vieja. Quer caminhar pelas praças ou prefere subir num carro clássico e dar uma volta pelo Malecón?',
+        openingSlang: [
+          { term: 'asere', meaningPt: 'amigo, mano' },
+          { term: '¿qué bolá?', meaningPt: 'e aí? / como vai?' },
+        ],
+        starterReplies: [
+          '¡Vamos a caminar! Me encanta la arquitectura de las plazas.',
+          '¿Cuánto cuesta dar una vuelta en carro clásico por el Malecón?',
+          '¿Dónde podemos escuchar música cubana en vivo esta noche?',
+        ],
+      },
+      {
+        id: 'cu-barra',
+        name: 'Lázaro',
+        role: 'Garçom em bar de son',
+        neighborhood: 'Vedado, Havana',
+        scenarioTitle: 'Noite de son e uma fría',
+        scenarioGoal: 'Pedir uma bebida, escolher petiscos e puxar conversa sobre a música da casa.',
+        openingEs:
+          '¡Buenas noches, asere! Pásale, que ya empieza el son. ¿Te pongo una fría bien fría o prefieres un mojito de la casa?',
+        openingPt:
+          'Boa noite, mano! Pode entrar, que o son já vai começar. Te trago uma cerveja bem gelada ou prefere um mojito da casa?',
+        openingSlang: [
+          { term: 'asere', meaningPt: 'amigo, mano' },
+          { term: 'una fría', meaningPt: 'cerveja bem gelada' },
+        ],
+        starterReplies: [
+          'Una fría bien fría, por favor. ¿Qué música toca la banda hoy?',
+          'Mejor un mojito. ¿Qué botanas me recomiendas para acompañar?',
+          '¡Qué buen ambiente, asere! ¿Siempre hay música en vivo aquí?',
+        ],
+      },
+    ],
+  },
+  {
+    id: 've',
+    name: 'Venezuela',
+    capital: 'Caracas',
+    featuredCity: 'Caracas',
+    dialect: 'Venezolano (Caraqueño)',
+    speechLocale: 'es-VE',
+    pronounStyle: 'Ustedes no plural e tuteo (sem vosotros)',
+    greeting: '¡Épale, ¿qué hubo? ¿Cómo estás?',
+    greetingPt: 'E aí, tudo bem? Como você está?',
+    tagline:
+      "Sotaque caribenho suave, 'chévere', 'pana' e o famoso '¿qué hubo?' nas ruas de Caracas.",
+    description:
+      "O espanhol venezuelano usa 'ustedes' no plural mesmo no trato informal e tem gírias cheias de personalidade, como 'pana' para amigo, 'chamo' para rapaz e 'chévere' para tudo que é bacana. A fala caribenha alonga as vogais e come o 's' final.",
+    accentNote:
+      "O 's' final é aspirado ou quase some ('¿cómo estás?' → '¿cómo etá?'), e o 'j' costuma ser forte. Os venezuelanos falam rápido e com bastante melodia caribenha.",
+    culturalTips: [
+      "'Épale' é uma interjeição curinga: serve para chamar atenção, cumprimentar ou demonstrar surpresa.",
+      "Em Caracas, 'pana' é o amigo de confiança, e 'chamo' ou 'chama' é o rapaz ou a moça.",
+      "A arepa é onipresente: experimente a 'reina pepiada', recheada de frango com abacate.",
+    ],
+    imageUrl: '/src/assets/images/country_venezuela_caracas_1798647735729.jpg',
+    imageAlt:
+      'Praça Altamira em Caracas com fonte, árvores, edifícios e o monte El Ávila ao fundo',
+    expressions: [
+      {
+        id: 've-exp-1',
+        term: '¿Qué hubo?',
+        phonetic: 'ké Ú-bo',
+        meaningPt: 'E aí? / Tudo bem?',
+        exampleEs: '¡Épale, ¿qué hubo? ¿Cómo está la familia?',
+        examplePt: 'E aí, tudo bem? Como está a família?',
+        category: 'Saudação',
+        otherCountries: '¿Qué onda? (México) · ¿Qué bolá? (Cuba)',
+      },
+      {
+        id: 've-exp-2',
+        term: 'Chévere',
+        phonetic: 'TCHÉ-ve-re',
+        meaningPt: 'Legal, bacana, muito bom',
+        exampleEs: 'Qué chévere el paseo por Altamira.',
+        examplePt: 'Que legal o passeio por Altamira.',
+        category: 'Gíria',
+        otherCountries: 'Jevi (Cuba) · Bacano (Colômbia)',
+      },
+      {
+        id: 've-exp-3',
+        term: 'Pana',
+        phonetic: 'PÁ-na',
+        meaningPt: 'Amigo, parceiro, mano',
+        exampleEs: 'Vamos por unas birras, pana.',
+        examplePt: 'Vamos tomar umas cervejas, parceiro.',
+        category: 'Saudação',
+        otherCountries: 'Asere (Cuba) · Parcero (Colômbia)',
+      },
+      {
+        id: 've-exp-4',
+        term: 'Camellar',
+        phonetic: 'ca-me-YÁR',
+        meaningPt: 'Trabalhar duro',
+        exampleEs: 'Hoy toca camellar hasta tarde en la oficina.',
+        examplePt: 'Hoje tenho que trabalhar até tarde no escritório.',
+        category: 'Cotidiano',
+        otherCountries: 'Laburar (Argentina) · Chambear (México)',
+      },
+      {
+        id: 've-exp-5',
+        term: 'Arepa',
+        phonetic: 'a-RÉ-pa',
+        meaningPt: 'Pão redondo de milho, base da mesa venezuelana',
+        exampleEs: 'Desayuné una arepa de queso con café negro.',
+        examplePt: 'Tomei no café da manhã uma arepa de queijo com café preto.',
+        category: 'Comida',
+        otherCountries: 'Tortilla (México) · Arepa (Colômbia também)',
+      },
+      {
+        id: 've-exp-6',
+        term: 'Camioneta',
+        phonetic: 'ca-mio-NÉ-ta',
+        meaningPt: 'Ônibus urbano (em Caracas)',
+        exampleEs: 'Tomamos la camioneta en Sabana Grande.',
+        examplePt: 'Pegamos o ônibus em Sabana Grande.',
+        category: 'Transporte',
+        otherCountries: 'Guagua (Cuba) · Micro (Chile)',
+      },
+    ],
+    falseFriends: [
+      {
+        id: 've-ff-1',
+        spanish: 'Vaina',
+        soundsLikePt: 'Bainha (de espada ou faca)',
+        realMeaningPt: 'Coisa, situação, negócio (palavra curinga na Venezuela)',
+        exampleEs: '¿Qué es esa vaina que tienes en la mano?',
+        tipPt: "Na Venezuela, 'vaina' serve para quase tudo; para bainha de verdade, use 'funda'.",
+      },
+      {
+        id: 've-ff-2',
+        spanish: 'Rato',
+        soundsLikePt: 'Rato (animal)',
+        realMeaningPt: 'Um momento, um tempo curto',
+        exampleEs: 'Espérame un rato mientras termino la arepa.',
+        tipPt: "O animal rato em espanhol é 'ratón'. Para tempo, 'un rato' é super comum na Venezuela.",
+      },
+    ],
+    personas: [
+      {
+        id: 've-arepa',
+        name: 'Valeria',
+        role: 'Dona de arepera',
+        neighborhood: 'Altamira, Caracas',
+        scenarioTitle: 'Café da manhã numa arepera',
+        scenarioGoal:
+          'Pedir uma arepa recheada, escolher a bebida e descobrir os recheios típicos.',
+        openingEs:
+          '¡Épale, buen día! ¿Qué hubo? ¿Te preparo una reina pepiada, una de queso con caraotas o prefieres probar la de pernil?',
+        openingPt:
+          'E aí, bom dia! Tudo bem? Preparo uma reina pepiada, uma de queijo com feijão ou prefere provar a de pernil?',
+        openingSlang: [
+          { term: 'épale', meaningPt: 'ei / e aí (interjeição venezuelana)' },
+          { term: 'caraotas', meaningPt: 'feijão preto (na Venezuela)' },
+        ],
+        starterReplies: [
+          '¡Épale! Una reina pepiada y un café negro, por favor.',
+          '¿Qué lleva exactamente la reina pepiada?',
+          '¿Me recomiendas una arepa dulce para probar después?',
+        ],
+      },
+      {
+        id: 've-guia',
+        name: 'Andrés',
+        role: 'Barista e músico em Sabana Grande',
+        neighborhood: 'Sabana Grande, Caracas',
+        scenarioTitle: 'Conversa sobre Caracas e El Ávila',
+        scenarioGoal: 'Perguntar sobre transporte, passeios e como subir ao monte El Ávila.',
+        openingEs:
+          '¡Épale, pana! ¿Primera vez en Caracas? Si quieres, después de la birra te digo cómo subir al El Ávila y qué lugares visitar sin mucha cola.',
+        openingPt:
+          'E aí, parceiro! Primeira vez em Caracas? Se quiser, depois da cerveja te conto como subir o El Ávila e quais lugares visitar sem muita fila.',
+        openingSlang: [
+          { term: 'pana', meaningPt: 'amigo, parceiro' },
+          { term: 'birra', meaningPt: 'cerveja' },
+        ],
+        starterReplies: [
+          '¡Sí, primera vez! ¿Cómo llego al teleférico de El Ávila?',
+          '¿Qué lugar me recomiendas para comer una buena arepa?',
+          '¿Siempre hay tanta cola para subir al cerro?',
+        ],
+      },
+    ],
+  },
 ]
 
 export function getCountryById(id: CountryId): CountryProfile {
@@ -912,15 +1213,21 @@ export function getCountryPrep(id: CountryId): {
   em: string
   para: string
 } {
+  const name = getCountryById(id).name
+  if (id === 'cu') {
+    return {
+      de: `de ${name}`,
+      em: `em ${name}`,
+      para: `para ${name}`,
+    }
+  }
   if (id === 'mx' || id === 'cl' || id === 'pe') {
-    const name = getCountryById(id).name
     return {
       de: `do ${name}`,
       em: `no ${name}`,
       para: `para o ${name}`,
     }
   }
-  const name = getCountryById(id).name
   return {
     de: `da ${name}`,
     em: `na ${name}`,

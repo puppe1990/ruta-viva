@@ -285,9 +285,9 @@ export function QuickQuizPanel({
             </div>
             <h2 className="font-display text-3xl font-bold text-[#1E293B]">
               {topic !== 'Todas'
-                ? `Quiz de ${topic}${scope === 'mixed' ? ' · 6 países' : ` ${prep.de}`}`
+                ? `Quiz de ${topic}${scope === 'mixed' ? ` · ${countries.length} países` : ` ${prep.de}`}`
                 : scope === 'mixed'
-                  ? 'Quiz misto dos 6 países'
+                  ? `Quiz misto dos ${countries.length} países`
                   : `Quiz rápido de gírias ${prep.de}`}
             </h2>
             <p className="text-sm font-medium leading-relaxed text-[#475569]">
@@ -349,7 +349,7 @@ export function QuickQuizPanel({
                       : 'text-[#475569] hover:text-[#1E293B]'
                   }`}
                 >
-                  6 países (misto)
+                  {countries.length} países (misto)
                 </button>
               </div>
             </div>

@@ -12,7 +12,7 @@ import type {
 
 export const SESSION_STORAGE_KEY = 'ruta-viva-session-v1'
 
-const COUNTRY_IDS: CountryId[] = ['ar', 'mx', 'es', 'co', 'cl', 'pe']
+const COUNTRY_IDS: CountryId[] = ['ar', 'mx', 'es', 'co', 'cl', 'pe', 'cu', 've']
 
 export interface BuildSnapshotInput {
   learning: LearningState

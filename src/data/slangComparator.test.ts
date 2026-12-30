@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { COUNTRIES } from './countries'
 import { filterComparatorEntries, SLANG_COMPARATOR } from './slangComparator'
 
-test('SLANG_COMPARATOR has unique IDs and valid terms for all 6 countries', () => {
+test('SLANG_COMPARATOR has unique IDs and valid terms for all countries', () => {
   const ids = new Set<string>()
   for (const entry of SLANG_COMPARATOR) {
     assert.equal(ids.has(entry.id), false, `Duplicate comparator ID: ${entry.id}`)
@@ -18,7 +18,7 @@ test('SLANG_COMPARATOR has unique IDs and valid terms for all 6 countries', () =
   }
 })
 
-test('SLANG_COMPARATOR includes at least 9 Flerte and seduction concepts across all 6 countries', () => {
+test('SLANG_COMPARATOR includes at least 9 Flerte and seduction concepts across all countries', () => {
   const flirtEntries = SLANG_COMPARATOR.filter((e) => e.category === 'Flerte')
   assert.ok(
     flirtEntries.length >= 9,
@@ -45,7 +45,7 @@ test('SLANG_COMPARATOR includes at least 9 Flerte and seduction concepts across 
 })
 
 test('Flerte comparator entries include authentic flirting and seduction slang for every country', () => {
-  const allByCountry = (id: 'ar' | 'mx' | 'es' | 'co' | 'cl' | 'pe') =>
+  const allByCountry = (id: 'ar' | 'mx' | 'es' | 'co' | 'cl' | 'pe' | 'cu' | 've') =>
     SLANG_COMPARATOR.filter((e) => e.category === 'Flerte')
       .map((e) => `${e.terms[id].term} ${e.terms[id].exampleEs}`.toLowerCase())
       .join(' | ')
@@ -74,6 +74,14 @@ test('Flerte comparator entries include authentic flirting and seduction slang f
   assert.ok(allByCountry('pe').includes('florear'))
   assert.ok(allByCountry('pe').includes('enamorados'))
   assert.ok(allByCountry('pe').includes('chot'))
+  // Cuba
+  assert.ok(allByCountry('cu').includes('florear'))
+  assert.ok(allByCountry('cu').includes('chaparse'))
+  assert.ok(allByCountry('cu').includes('plantado'))
+  // Venezuela
+  assert.ok(allByCountry('ve').includes('echar los perros'))
+  assert.ok(allByCountry('ve').includes('darse un pico'))
+  assert.ok(allByCountry('ve').includes('dejar en visto'))
 })
 
 test('filterComparatorEntries filters accurately by category and cross-country search query', () => {

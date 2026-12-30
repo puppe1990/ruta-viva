@@ -40,6 +40,8 @@ const STAMP_CODES: Record<CountryId, string> = {
   co: 'BOGOTÁ',
   cl: 'SANTIAGO',
   pe: 'LIMA',
+  cu: 'LA HABANA',
+  ve: 'CARACAS',
 }
 
 export function computePassportEntries(params: {

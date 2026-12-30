@@ -10,7 +10,7 @@ import type {
   TutorMessage,
 } from '../src/types.ts'
 
-const COUNTRY_IDS: CountryId[] = ['ar', 'mx', 'es', 'co', 'cl', 'pe']
+const COUNTRY_IDS: CountryId[] = ['ar', 'mx', 'es', 'co', 'cl', 'pe', 'cu', 've']
 const LEVELS: StudyLevel[] = ['Iniciante', 'Intermediário', 'Avançado']
 
 function isRecord(value: unknown): value is Record<string, unknown> {

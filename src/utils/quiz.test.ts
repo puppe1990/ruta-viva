@@ -26,11 +26,11 @@ test('buildSlangQuizQuestions generates 4 unique options per question determinis
   )
 })
 
-test('buildMixedSlangQuizQuestions includes all 6 countries with valid unique options', () => {
-  const qs = buildMixedSlangQuizQuestions(COUNTRIES, 6, 123)
-  assert.equal(qs.length, 6)
+test('buildMixedSlangQuizQuestions includes all countries with valid unique options', () => {
+  const qs = buildMixedSlangQuizQuestions(COUNTRIES, COUNTRIES.length, 123)
+  assert.equal(qs.length, COUNTRIES.length)
   const countryIds = new Set(qs.map((q) => q.countryId))
-  assert.equal(countryIds.size, 6)
+  assert.equal(countryIds.size, COUNTRIES.length)
   for (const q of qs) {
     assert.equal(q.options.length, 4)
     assert.equal(new Set(q.options).size, 4)

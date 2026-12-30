@@ -225,7 +225,7 @@ export function ExercisesView({
             <span aria-hidden="true">·</span>
             <span className={theme.textAccent}>
               {mode === 'quiz' && quizScope === 'mixed'
-                ? '6 países hispânicos'
+                ? `${countries.length} países hispânicos`
                 : selectedCountry.dialect}
             </span>
             <span aria-hidden="true">·</span>
@@ -234,7 +234,7 @@ export function ExercisesView({
           <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#1E293B]">
             {mode === 'quiz' && quizScope === 'mixed' ? (
               <>
-                Quiz misto <span className={theme.textAccent}>dos 6 países</span>
+                Quiz misto <span className={theme.textAccent}>dos {countries.length} países</span>
               </>
             ) : (
               <>

@@ -169,7 +169,7 @@ export function hydrateLearningState(
   const fallback = createInitialLearningState(todayKey)
   if (!raw || typeof raw !== 'object') return fallback
   const obj = raw as Partial<LearningState>
-  const validCountries: CountryId[] = ['ar', 'mx', 'es', 'co', 'cl', 'pe']
+  const validCountries: CountryId[] = ['ar', 'mx', 'es', 'co', 'cl', 'pe', 'cu', 've']
   const selectedCountryId =
     obj.selectedCountryId && validCountries.includes(obj.selectedCountryId)
       ? obj.selectedCountryId

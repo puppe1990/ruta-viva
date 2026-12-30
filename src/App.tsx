@@ -431,7 +431,7 @@ export default function App() {
               ? `Seu progresso fica salvo no espaço ${session.tenant.name} e sincroniza entre navegadores.`
               : 'Seu progresso e conversas ficam salvos localmente neste navegador. Crie uma conta para sincronizar.'}
           </p>
-          <p>6 destinos hispânicos · Exercícios diários · Tutor em tempo real</p>
+          <p>{COUNTRIES.length} destinos hispânicos · Exercícios diários · Tutor em tempo real</p>
         </div>
       </footer>
 

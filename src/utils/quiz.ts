@@ -69,6 +69,9 @@ export function shuffleWithRng<T>(items: T[], rng: () => number): T[] {
 }
 
 function prepEm(country: CountryProfile): string {
+  if (country.id === 'cu') {
+    return `em ${country.name}`
+  }
   if (country.id === 'mx' || country.id === 'cl' || country.id === 'pe') {
     return `no ${country.name}`
   }

@@ -60,7 +60,7 @@ export function SlangComparatorSection({
             id="comparator-heading"
             className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#1E293B]"
           >
-            Comparador de gírias entre os 6 países
+            Comparador de gírias entre os {countries.length} países
           </h2>
           <p className="mt-1 text-sm font-medium text-[#475569]">
             Veja como a mesma ideia muda da Argentina ao México, ouça cada sotaque e salve as suas

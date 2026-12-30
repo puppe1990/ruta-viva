@@ -1,4 +1,4 @@
-export type CountryId = 'ar' | 'mx' | 'es' | 'co' | 'cl' | 'pe'
+export type CountryId = 'ar' | 'mx' | 'es' | 'co' | 'cl' | 'pe' | 'cu' | 've'
 
 export type StudyLevel = 'Iniciante' | 'Intermediário' | 'Avançado'
 
