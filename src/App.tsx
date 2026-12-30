@@ -28,6 +28,7 @@ import { NativeChatView } from './components/NativeChatView'
 import { TutorPanel } from './components/TutorPanel'
 import { NotebookView } from './components/NotebookView'
 import { AccountPanel } from './components/AccountPanel'
+import { FlirtComposerView } from './components/FlirtComposerView'
 import { useCloudAccount } from './hooks/useCloudAccount'
 
 const STORAGE_STATE_KEY = 'ruta-viva-state-v1'
@@ -307,6 +308,7 @@ export default function App() {
     paises: 'Explorando países e expressões',
     exercicios: `Praticando exercícios de ${selectedCountry.name}`,
     conversacao: `Conversando com nativo de ${selectedCountry.name}`,
+    flerte: 'Sugerindo flerte em espanhol',
     tutor: 'Estudando no chat do tutor',
     caderno: 'Revisando caderno de expressões',
   }
@@ -380,6 +382,17 @@ export default function App() {
             conversations={nativeConversations}
             onSelectCountry={handleSelectCountry}
             onUpdateConversation={handleUpdateConversation}
+            onToggleSavePhrase={handleToggleSavePhrase}
+            onAskTutorAbout={handleAskTutorAbout}
+          />
+        )}
+
+        {activeView === 'flerte' && (
+          <FlirtComposerView
+            countries={COUNTRIES}
+            selectedCountry={selectedCountry}
+            savedPhrases={state.savedPhrases}
+            onSelectCountry={handleSelectCountry}
             onToggleSavePhrase={handleToggleSavePhrase}
             onAskTutorAbout={handleAskTutorAbout}
           />

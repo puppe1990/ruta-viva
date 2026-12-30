@@ -2,7 +2,7 @@ export type CountryId = 'ar' | 'mx' | 'es' | 'co' | 'cl' | 'pe'
 
 export type StudyLevel = 'Iniciante' | 'Intermediário' | 'Avançado'
 
-export type AppView = 'paises' | 'exercicios' | 'conversacao' | 'tutor' | 'caderno'
+export type AppView = 'paises' | 'exercicios' | 'conversacao' | 'flerte' | 'tutor' | 'caderno'
 
 export interface RegionalExpression {
   id: string
@@ -84,6 +84,21 @@ export interface SavedPhrase {
   source: string
   mastered: boolean
   savedAt: string
+}
+
+export type FlirtTone = 'Romântico' | 'Bem-humorado' | 'Direto'
+
+export interface FlirtSuggestion {
+  tone: FlirtTone
+  spanish: string
+  pronunciationPt: string
+  meaningPt: string
+  tipPt: string
+}
+
+export interface FlirtSuggestResult {
+  suggestions: FlirtSuggestion[]
+  warningPt: string
 }
 
 export interface NativeChatMessage {

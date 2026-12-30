@@ -1,6 +1,11 @@
 import type express from 'express'
 import type { Request, Response } from 'express'
 import { GoogleGenAI } from '@google/genai'
+import {
+  buildFlirtSystemInstruction,
+  FLIRT_TONES,
+  normalizeFlirtSuggestions,
+} from './flirtPrompt.ts'
 
 const MODEL = 'gemini-helium'
 
@@ -38,6 +43,13 @@ interface GenerateExercisesBody {
   city: string
   level: string
   slangHints: string[]
+}
+
+interface FlirtSuggestBody {
+  countryName: string
+  dialect: string
+  city: string
+  phrase: string
 }
 
 let aiClient: GoogleGenAI | null = null
@@ -304,6 +316,74 @@ export function registerAiRoutes(app: express.Express): void {
       })
     } catch (err) {
       console.error('Native chat error:', err)
+      const info = getApiErrorInfo(err)
+      res.status(info.status).json({ error: info.message })
+    }
+  })
+
+  app.post('/api/flirt/suggest', async (req: Request, res: Response) => {
+    const body = (req.body ?? {}) as Partial<FlirtSuggestBody>
+    const phrase = sanitizeText(body.phrase, 400)
+    if (!phrase) {
+      res.status(400).json({ error: 'Escreva em português a frase que você quer dizer.' })
+      return
+    }
+    if (!process.env.GEMINI_API_KEY) {
+      res.status(503).json({
+        error:
+          'A chave GEMINI_API_KEY não está configurada no ambiente. Verifique o painel Settings > Secrets.',
+      })
+      return
+    }
+
+    const countryName = sanitizeText(body.countryName, 80) || 'Argentina'
+    const dialect = sanitizeText(body.dialect, 120) || 'Rioplatense'
+    const city = sanitizeText(body.city, 80) || 'Buenos Aires'
+
+    try {
+      const interaction = await getAiClient().interactions.create({
+        model: MODEL,
+        input: `Frase em português que o aluno quer dizer para flertar: "${phrase}"`,
+        system_instruction: buildFlirtSystemInstruction({ countryName, dialect, city }),
+        generation_config: { thinking_level: 'low' },
+        store: false,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: {
+            type: 'object',
+            properties: {
+              suggestions: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    tone: { type: 'string', enum: [...FLIRT_TONES] },
+                    spanish: { type: 'string' },
+                    pronunciationPt: { type: 'string' },
+                    meaningPt: { type: 'string' },
+                    tipPt: { type: 'string' },
+                  },
+                  required: ['tone', 'spanish', 'pronunciationPt', 'meaningPt', 'tipPt'],
+                },
+              },
+              warningPt: { type: 'string' },
+            },
+            required: ['suggestions', 'warningPt'],
+          },
+        },
+      })
+
+      const jsonText = extractFirstJsonObject(interaction.output_text || '{}')
+      const parsed = JSON.parse(jsonText) as unknown
+      const result = normalizeFlirtSuggestions(parsed)
+      if (result.suggestions.length === 0) {
+        throw new Error('Nenhuma sugestão de flerte válida retornada')
+      }
+
+      res.json(result)
+    } catch (err) {
+      console.error('Flirt suggestion error:', err)
       const info = getApiErrorInfo(err)
       res.status(info.status).json({ error: info.message })
     }
