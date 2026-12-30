@@ -227,3 +227,27 @@ test('JSON malformado responde 400 com mensagem em português', async () => {
     assert.match(String(res.body.error), /JSON inválido/i)
   })
 })
+
+test('POST /api/flirt/suggest exige frase em português e chave configurada', async () => {
+  await withApi(async (ctx) => {
+    const empty = await api(ctx, '/api/flirt/suggest', {
+      method: 'POST',
+      body: { phrase: '   ', countryName: 'Argentina' },
+    })
+    assert.equal(empty.status, 400)
+    assert.match(String(empty.body.error), /português/i)
+
+    const previousKey = process.env.GEMINI_API_KEY
+    delete process.env.GEMINI_API_KEY
+    try {
+      const noKey = await api(ctx, '/api/flirt/suggest', {
+        method: 'POST',
+        body: { phrase: 'Você é linda, quer sair?', countryName: 'Argentina' },
+      })
+      assert.equal(noKey.status, 503)
+      assert.match(String(noKey.body.error), /GEMINI_API_KEY/)
+    } finally {
+      if (previousKey !== undefined) process.env.GEMINI_API_KEY = previousKey
+    }
+  })
+})

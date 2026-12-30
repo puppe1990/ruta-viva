@@ -16,6 +16,7 @@ const NAV_ITEMS: Array<{ id: AppView; label: string }> = [
   { id: 'paises', label: 'Países' },
   { id: 'exercicios', label: 'Exercícios' },
   { id: 'conversacao', label: 'Conversação' },
+  { id: 'flerte', label: 'Flerte' },
   { id: 'tutor', label: 'Tutor IA' },
   { id: 'caderno', label: 'Caderno' },
 ]

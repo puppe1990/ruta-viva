@@ -1,6 +1,6 @@
 # Ruta Viva
 
-Espanhol regional por país (Argentina, México, Espanha, Colômbia, Chile e Peru): exercícios diários, conversação com nativos, tutor de IA e caderno de frases. React 19 + Vite 8 num servidor Express (`server.ts`) com API Gemini e SQLite multitenant.
+Espanhol regional por país (Argentina, México, Espanha, Colômbia, Chile e Peru): exercícios diários, conversação com nativos, sugestões de flerte em português → espanhol local, tutor de IA e caderno de frases. React 19 + Vite 8 num servidor Express (`server.ts`) com API Gemini e SQLite multitenant.
 
 ## Comandos
 
@@ -26,7 +26,7 @@ Espanhol regional por país (Argentina, México, Espanha, Colômbia, Chile e Per
 
 ## Variáveis
 
-- `GEMINI_API_KEY` — tutor, conversação e exercícios com IA.
+- `GEMINI_API_KEY` — tutor, conversação, exercícios e sugestões de flerte (`POST /api/flirt/suggest`) com IA.
 - `DATABASE_PATH` — arquivo SQLite do servidor.
 - `PORT` — porta HTTP (padrão 3000).
 
