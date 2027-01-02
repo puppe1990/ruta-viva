@@ -20,6 +20,16 @@ test('buildFlirtSystemInstruction contextualiza país, cidade, dialeto e tons', 
   }
 })
 
+test('buildFlirtSystemInstruction pede tradução direta em meaningPt sem explicações', () => {
+  const prompt = buildFlirtSystemInstruction({
+    countryName: 'Argentina',
+    dialect: 'Rioplatense',
+    city: 'Buenos Aires',
+  })
+  assert.match(prompt, /"meaningPt" traz simplesmente a tradução/)
+  assert.match(prompt, /sem explicações/)
+})
+
 test('normalizeFlirtSuggestions mantém até 3 sugestões válidas e remove duplicadas', () => {
   const result = normalizeFlirtSuggestions({
     warningPt: '  Evite elogios ao corpo de cara.  ',

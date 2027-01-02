@@ -167,7 +167,7 @@ export function FlirtComposerView({
         </h1>
         <p className="mt-2 max-w-2xl text-sm font-medium leading-relaxed text-[#475569]">
           Escolha o país do flerte, escreva a frase em português e receba três sugestões prontas no
-          espanhol da região — com pronúncia, sentido e dica cultural.
+          espanhol da região — com pronúncia, tradução e dica cultural.
         </p>
 
         <div className="mt-5">
@@ -365,7 +365,8 @@ export function FlirtComposerView({
                     )}
 
                     {suggestion.meaningPt && (
-                      <p className={`mt-2 text-sm font-bold ${resultTheme.textAccent}`}>
+                      <p className={`mt-1.5 text-sm font-bold ${resultTheme.textAccent}`}>
+                        <span className="font-bold text-[#64748B]">Tradução: </span>
                         {suggestion.meaningPt}
                       </p>
                     )}
