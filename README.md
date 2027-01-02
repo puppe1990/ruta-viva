@@ -2,6 +2,20 @@
 
 Espanhol regional por país (Argentina, México, Espanha, Colômbia, Chile, Peru, Cuba e Venezuela): exercícios diários, conversação com nativos, sugestões de flerte em português → espanhol local, tutor de IA e caderno de frases. React 19 + Vite 8 num servidor Express (`server.ts`) com API Gemini e SQLite multitenant.
 
+## Prints
+
+![Países e expressões](docs/screenshots/paises.png)
+
+| Exercícios                                             | Conversação com nativos                                      |
+| ------------------------------------------------------ | ------------------------------------------------------------ |
+| ![Exercícios diários](docs/screenshots/exercicios.png) | ![Conversação com nativos](docs/screenshots/conversacao.png) |
+
+| Flerte                                              | Tutor de IA                                |
+| --------------------------------------------------- | ------------------------------------------ |
+| ![Sugestões de flerte](docs/screenshots/flerte.png) | ![Tutor de IA](docs/screenshots/tutor.png) |
+
+![Caderno de expressões](docs/screenshots/caderno.png)
+
 ## Comandos
 
 - `npm run dev` — Express + Vite em `PORT` (padrão 3000)
