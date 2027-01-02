@@ -366,7 +366,6 @@ export function FlirtComposerView({
 
                     {suggestion.meaningPt && (
                       <p className={`mt-1.5 text-sm font-bold ${resultTheme.textAccent}`}>
-                        <span className="font-bold text-[#64748B]">Tradução: </span>
                         {suggestion.meaningPt}
                       </p>
                     )}
