@@ -40,7 +40,7 @@ export function buildFlirtSystemInstruction({
     `- Use o tratamento, os diminutivos e as gírias locais de ${countryName} (${dialect}); ajuste gênero de adjetivos e pronomes ao contexto da frase.`,
     '- Mantenha cada frase curta, falável e respeitosa (até 160 caracteres), sem explicações dentro de "spanish".',
     '- "pronunciationPt" traz uma pronúncia aproximada para quem fala português do Brasil (ex.: "te KIÉ-ro mu-cho").',
-    '- "meaningPt" explica em português o sentido da frase em espanhol.',
+    '- "meaningPt" traz simplesmente a tradução da frase "spanish" para o português do Brasil, sem explicações, comentários ou aspas.',
     '- "tipPt" dá uma dica cultural curta de por que a frase funciona no país ou o que evitar.',
     '- Se a frase original em português soar pesada, agressiva ou pouco natural culturalmente no país, escreva um alerta curto em "warningPt"; caso contrário, use string vazia.',
     '- Se a frase indicar o gênero da pessoa (ex.: "linda"), respeite-o; se for neutra, escolha a forma mais natural.',
