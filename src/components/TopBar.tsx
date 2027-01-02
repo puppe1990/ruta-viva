@@ -1,25 +1,17 @@
 import { useState } from 'react'
 import { Menu, MessageSquareText, UserRound, X } from 'lucide-react'
 import type { AppView, CountryId } from '../types'
+import { APP_ROUTES } from '../utils/routes'
 import { getCountryTheme } from '../utils/themes'
 
 interface TopBarProps {
-  activeView: AppView
+  activeView: AppView | null
   selectedCountryId: CountryId
   isSignedIn: boolean
   onSelectView: (view: AppView) => void
   onOpenTutorDrawer: () => void
   onOpenAccount: () => void
 }
-
-const NAV_ITEMS: Array<{ id: AppView; label: string }> = [
-  { id: 'paises', label: 'Países' },
-  { id: 'exercicios', label: 'Exercícios' },
-  { id: 'conversacao', label: 'Conversação' },
-  { id: 'flerte', label: 'Flerte' },
-  { id: 'tutor', label: 'Tutor IA' },
-  { id: 'caderno', label: 'Caderno' },
-]
 
 export function TopBar({
   activeView,
@@ -57,13 +49,13 @@ export function TopBar({
           aria-label="Navegação principal"
           className="hidden md:flex items-center gap-2 text-sm font-bold"
         >
-          {NAV_ITEMS.map((item) => {
-            const isActive = activeView === item.id
+          {APP_ROUTES.map((route) => {
+            const isActive = activeView === route.view
             return (
               <button
-                key={item.id}
+                key={route.view}
                 type="button"
-                onClick={() => handleNav(item.id)}
+                onClick={() => handleNav(route.view)}
                 aria-current={isActive ? 'page' : undefined}
                 className={`rounded-xl px-3.5 py-2 whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0284C7] ${
                   isActive
@@ -71,7 +63,7 @@ export function TopBar({
                     : 'text-[#475569] hover:bg-[#FFF3E6] hover:text-[#1E293B]'
                 }`}
               >
-                {item.label}
+                {route.label}
               </button>
             )
           })}
@@ -125,13 +117,13 @@ export function TopBar({
           className="md:hidden border-t border-[#F3E8DD] bg-[#FFFDF9] px-4 py-3"
         >
           <div className="flex flex-col gap-1.5">
-            {NAV_ITEMS.map((item) => {
-              const isActive = activeView === item.id
+            {APP_ROUTES.map((route) => {
+              const isActive = activeView === route.view
               return (
                 <button
-                  key={item.id}
+                  key={route.view}
                   type="button"
-                  onClick={() => handleNav(item.id)}
+                  onClick={() => handleNav(route.view)}
                   aria-current={isActive ? 'page' : undefined}
                   className={`flex min-h-[44px] items-center rounded-xl px-4 text-left text-sm font-bold transition-colors ${
                     isActive
@@ -139,7 +131,7 @@ export function TopBar({
                       : 'text-[#334155] hover:bg-[#FFF3E6]'
                   }`}
                 >
-                  {item.label}
+                  {route.label}
                 </button>
               )
             })}
