@@ -10,6 +10,21 @@ Espanhol regional por país (Argentina, México, Espanha, Colômbia, Chile, Peru
 - `npm run ci` — Prettier, ESLint, TypeScript e testes (um comando)
 - `npm test` — testes unitários e de API (`tsx --test`)
 
+## Rotas
+
+Cada tela tem URL própria (History API, sem recarregar a página) em `src/utils/routes.ts`; `/` e `/index.html` redirecionam para `/paises` e endereços desconhecidos mostram a tela 404.
+
+| Rota           | Tela                      |
+| -------------- | ------------------------- |
+| `/paises`      | Países e expressões       |
+| `/exercicios`  | Exercícios diários e quiz |
+| `/conversacao` | Conversação com nativo    |
+| `/flerte`      | Sugestões de flerte       |
+| `/tutor`       | Chat do tutor             |
+| `/caderno`     | Caderno de frases         |
+
+O servidor Express já devolve o `index.html` em qualquer rota não-API (fallback da SPA), então deep link e refresh funcionam em produção.
+
 ## SQLite multitenant
 
 - Banco em `DATABASE_PATH` (padrão `$CLEAT_DATA_DIR/ruta-viva.db` ou `data/ruta-viva.db`), criado e migrado no boot (`server/db.ts`, `server/schema.ts`).

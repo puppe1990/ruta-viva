@@ -29,6 +29,8 @@ import { TutorPanel } from './components/TutorPanel'
 import { NotebookView } from './components/NotebookView'
 import { AccountPanel } from './components/AccountPanel'
 import { FlirtComposerView } from './components/FlirtComposerView'
+import { NotFoundView } from './components/NotFoundView'
+import { useAppRoute } from './hooks/useAppRoute'
 import { useCloudAccount } from './hooks/useCloudAccount'
 
 const STORAGE_STATE_KEY = 'ruta-viva-state-v1'
@@ -48,7 +50,7 @@ function loadJson<T>(key: string, fallback: T): T {
 }
 
 export default function App() {
-  const [activeView, setActiveView] = useState<AppView>('paises')
+  const { view: activeView, navigate } = useAppRoute()
   const [exerciseMode, setExerciseMode] = useState<'daily' | 'quiz'>('daily')
   const [quizScope, setQuizScope] = useState<'country' | 'mixed'>('country')
   const [quizTopic, setQuizTopic] = useState<QuizTopic>('Todas')
@@ -252,14 +254,14 @@ export default function App() {
     setQuizScope('country')
     setQuizTopic('Todas')
     setExerciseMode('quiz')
-    setActiveView('exercicios')
+    navigate('exercicios')
   }
 
   const handleStartMixedQuiz = (topic?: QuizTopic) => {
     setQuizScope('mixed')
     setQuizTopic(topic ?? 'Todas')
     setExerciseMode('quiz')
-    setActiveView('exercicios')
+    navigate('exercicios')
   }
 
   const handleAddGeneratedExercises = (items: ExerciseItem[]) => {
@@ -312,6 +314,7 @@ export default function App() {
     tutor: 'Estudando no chat do tutor',
     caderno: 'Revisando caderno de expressões',
   }
+  const activeContextLabel = activeView ? viewLabels[activeView] : 'Página não encontrada'
 
   return (
     <div className="flex min-h-screen flex-col text-[#1E293B]">
@@ -319,7 +322,7 @@ export default function App() {
         activeView={activeView}
         selectedCountryId={selectedCountry.id}
         isSignedIn={Boolean(session)}
-        onSelectView={setActiveView}
+        onSelectView={navigate}
         onOpenTutorDrawer={() => setTutorDrawerOpen(true)}
         onOpenAccount={() => setAccountOpen(true)}
       />
@@ -338,7 +341,7 @@ export default function App() {
             passportSummary={passportSummary}
             onSelectCountry={handleSelectCountry}
             onChangeLevel={handleChangeLevel}
-            onNavigate={setActiveView}
+            onNavigate={navigate}
             onStartQuickQuiz={handleStartQuickQuiz}
             onStartMixedQuiz={handleStartMixedQuiz}
             onToggleSavePhrase={handleToggleSavePhrase}
@@ -403,7 +406,7 @@ export default function App() {
             selectedCountry={selectedCountry}
             level={state.level}
             messages={tutorMessages}
-            contextLabel={viewLabels[activeView]}
+            contextLabel={activeContextLabel}
             variant="page"
             onUpdateMessages={setTutorMessages}
           />
@@ -418,6 +421,8 @@ export default function App() {
             onAskTutorAbout={handleAskTutorAbout}
           />
         )}
+
+        {activeView === null && <NotFoundView onNavigate={navigate} />}
       </main>
 
       <footer className="border-t border-[#F3E8DD] bg-[#FFFDF9]/90">
@@ -455,7 +460,7 @@ export default function App() {
               level={state.level}
               messages={tutorMessages}
               pendingQuestion={pendingTutorQuestion}
-              contextLabel={viewLabels[activeView]}
+              contextLabel={activeContextLabel}
               variant="drawer"
               onClearPending={() => setPendingTutorQuestion(null)}
               onUpdateMessages={setTutorMessages}
